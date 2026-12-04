@@ -1,0 +1,8 @@
+# Advisories accepted after reading them. Remove an entry as soon as it can be fixed.
+[advisories]
+ignore = [
+  # curve25519-dalek 4.1.3, pulled in by the Solana and Anchor crates, which require 4.x.
+  # Only the AVX-512 backend is wrong: an x86_64 build made with a nightly compiler. The
+  # programs target SBF, and this repository and its CI build the host code with stable.
+  "RUSTSEC-2026-0620",
+]

@@ -23,6 +23,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
+.coverage
 risk-output/
 
 # Secrets and keys
