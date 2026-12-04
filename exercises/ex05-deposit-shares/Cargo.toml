@@ -1,0 +1,8 @@
+[package]
+name = "ex05-deposit-shares"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+solend-math = { path = "../../crates/solend-math" }

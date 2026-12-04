@@ -8,8 +8,12 @@ Réécris toi même quelques points clés du protocole, avec des tests pour te c
 | [02](ex02-utilization/README.md) | 3 | Taux d'utilisation | Facile | 15 min | [ ] |
 | [03](ex03-borrow-rate/README.md) | 3 | Taux d'emprunt à kink | Moyenne | 30 min | [ ] |
 | [04](ex04-interest-index/README.md) | 3 | Mise à jour de l'index d'intérêts | Moyenne à difficile | 45 min | [ ] |
+| [05](ex05-deposit-shares/README.md) | 4 | Convertir un dépôt en parts | Facile à moyenne | 20 min | [ ] |
+| [06](ex06-account-constraint/README.md) | 4 | Écrire une contrainte de compte Anchor | Moyenne | 30 min | [ ] |
+| [07](ex07-max-borrow/README.md) | 5 | Montant maximal empruntable | Moyenne | 35 min | [ ] |
+| [08](ex08-health-factor/README.md) | 5 | Health Factor | Moyenne | 30 min | [ ] |
 
-Guides associés : [phase 2](../docs/guides/02-squelette.md) et [phase 3](../docs/guides/03-taux-d-interet.md). Pour travailler sans modèle sous les yeux, fais l'exercice avant de lire les passages de code que le guide commente.
+Guides associés : [phase 2](../docs/guides/02-squelette.md), [phase 3](../docs/guides/03-taux-d-interet.md), [phase 4](../docs/guides/04-pool-de-pret.md) et [phase 5](../docs/guides/05-collateral-et-oracle.md). Pour travailler sans modèle sous les yeux, fais l'exercice avant de lire les passages de code que le guide commente.
 
 ## Mode d'emploi
 
@@ -34,7 +38,7 @@ Il est normal que les tests échouent tant que `todo!()` est en place.
 
 `RUSTUP_TOOLCHAIN=stable` utilise la version stable de Rust déjà installée au lieu de celle fixée par `rust-toolchain.toml`.
 
-Ce dossier forme un espace de travail Cargo séparé : ton code n'entre jamais dans la compilation de l'application. Les exercices 02 à 04 utilisent `crates/solend-math` pour quelques outils. Chaque énoncé dit ce qu'il est interdit d'appeler.
+Ce dossier forme un espace de travail Cargo séparé : ton code n'entre jamais dans la compilation de l'application. Les exercices 02 à 05, 07 et 08 utilisent `crates/solend-math` pour quelques outils. Chaque énoncé dit ce qu'il est interdit d'appeler.
 
 ## Correction (sur demande)
 
