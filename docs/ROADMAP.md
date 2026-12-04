@@ -7,7 +7,7 @@
 | 1 bis | Dossier `workflow/` | fait | [disponible](guides/01b-workflow.md) | aucun prévu |
 | 2 | Squelette Anchor | fait | à venir | à venir |
 | 3 | Taux d'intérêt et virgule fixe | fait | à venir | à venir |
-| 4 | Lending Pool | à faire | à venir | à venir |
+| 4 | Lending Pool | fait | à venir | à venir |
 | 5 | Collatéral et oracle | à faire | à venir | à venir |
 | 6 | Borrowing | à faire | à venir | à venir |
 | 7 | Liquidation | à faire | à venir | à venir |
