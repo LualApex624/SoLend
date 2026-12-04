@@ -91,6 +91,10 @@ classDiagram
         +lower() u128
         +upper() u128
     }
+    class Asset {
+        +Price price
+        +u8 decimals
+    }
     class RateCurve {
         +u128 base
         +u128 slope1
@@ -122,6 +126,7 @@ classDiagram
         +u64 bad_debt
     }
     LiquidationInput ..> LiquidationQuote : quote()
+    Asset *-- Price
     Price ..> LiquidationInput : fournit les prix
 ```
 

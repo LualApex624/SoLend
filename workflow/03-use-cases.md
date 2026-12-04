@@ -57,7 +57,7 @@ Chaque acteur a un petit nombre d'actions, ce qui limite les chemins à sécuris
 ### UC1 : créer un marché et des pools
 * **Préconditions** : un portefeuille financé, des mints SPL Token, des comptes de prix.
 * **Scénario nominal** : `initialize_market`, puis `initialize_pool` pour chaque actif.
-* **Erreurs** : `Unauthorized`, `InvalidRiskConfig`, `InvalidRateModel`, `UnsupportedMintDecimals`, `PriceAccountRequired`.
+* **Erreurs** : `Unauthorized`, `InvalidOracleProgram`, `InvalidRiskConfig`, `InvalidRateModel`, `UnsupportedMintDecimals`, `PriceAccountRequired`.
 
 ### UC2 : mettre à jour les paramètres
 * **Préconditions** : être `admin` ou `risk_authority` pour le risque, `admin` pour le modèle de taux.
@@ -87,8 +87,8 @@ Chaque acteur a un petit nombre d'actions, ce qui limite les chemins à sécuris
 
 ### UC7 : gérer le collatéral
 * **Préconditions** : position d'emprunt ouverte.
-* **Scénario nominal** : `deposit_collateral` ajoute, `withdraw_collateral` retire après vérification du LTV s'il y a une dette.
-* **Erreurs** : `ZeroAmount`, `CollateralPaused`, `CollateralCapExceeded`, `NotACollateral`, `InsufficientCollateral`, `ExceedsBorrowLimit`, erreurs de prix.
+* **Scénario nominal** : `open_borrow_position` une fois par paire, `deposit_collateral` ajoute, `withdraw_collateral` retire après vérification du LTV s'il y a une dette, `close_borrow_position` ferme une position vide.
+* **Erreurs** : `SamePool`, `PoolMismatch`, `ZeroAmount`, `CollateralPaused`, `CollateralCapExceeded`, `NotACollateral`, `InsufficientCollateral`, `ExceedsBorrowLimit`, `MissingOracleAccounts`, `PositionNotEmpty`, erreurs de prix.
 
 ### UC8 : emprunter
 * **Préconditions** : collatéral déposé, prix valides, liquidités.

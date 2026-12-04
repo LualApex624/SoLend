@@ -55,7 +55,7 @@ flowchart LR
 
 | Instruction | Signer | Accrues | Needs prices | Effect |
 |-------------|--------|---------|--------------|--------|
-| `initialize_market` | creator | no | no | Creates a market and fixes its oracle program |
+| `initialize_market` | creator | no | no | Creates a market and fixes its oracle program, which cannot be the default key |
 | `propose_admin` | admin | no | no | Records the next admin |
 | `accept_admin` | pending admin | no | no | Completes the admin transfer |
 | `set_risk_authority` | admin | no | no | Replaces the risk authority |
@@ -105,7 +105,8 @@ The two pools of a `BorrowPosition` must belong to the same `Market`.
 | `solend_math::debt` | scaled debt and current debt | Debt precision |
 | `solend_math::health` | values, health factor, borrow limit | Decimals and price scaling |
 | `solend_math::liquidation` | one `quote` function | Close factor, caps, dust and bad debt |
-| `program::oracle` | `load_price(...) -> Price` | Every oracle check |
+| `program::oracle` | `load_asset(account, oracle_program, pool, now) -> Asset` | Every oracle check |
+| `program::solvency` | `require_within_borrow_limit(...)` | The loan to value rule shared by borrowing and collateral withdrawal |
 
 ## External contracts
 
