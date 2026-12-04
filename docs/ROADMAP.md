@@ -10,7 +10,7 @@
 | 4 | Lending Pool | fait | à venir | à venir |
 | 5 | Collatéral et oracle | fait | à venir | à venir |
 | 6 | Borrowing | fait | à venir | à venir |
-| 7 | Liquidation | à faire | à venir | à venir |
+| 7 | Liquidation | fait | à venir | à venir |
 | 8 | Moteur de risque Python | à faire | à venir | à venir |
 | 8 bis | Interface web | à faire | à venir | à venir |
 | 9 | Revue de sécurité | à faire | à venir | à venir |
