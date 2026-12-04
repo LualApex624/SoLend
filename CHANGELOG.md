@@ -16,3 +16,13 @@ All notable changes to this project are listed here. Versions are Git tags.
 * Liquidation with a close factor, a bonus and immediate write off of bad debt.
 * Python risk engine: synthetic or CSV prices, volatility, drawdown, correlations, stress tests, parameter proposals, charts and an apply command that signs nothing.
 * Web app for localnet and Devnet: markets, borrowing, liquidations and risk views, transaction simulation and review before signing, a local demo market and browser tests.
+* Tests that try look alike vaults, other markets, foreign token programs and skipped interest.
+
+### Security
+
+* A partial liquidation can no longer leave a crumb of collateral that hides bad debt (new error `DustCollateralRemaining`).
+* Raising `min_borrow` no longer blocks partial repayments or opens small debts to full liquidation.
+* Price filters have floors (30 seconds, 50 bps), so they cannot be tightened until liquidations stop.
+* The web app checks that the node serves the cluster its deployment file names, and its build carries a content security policy.
+* The web app keeps the signature of a transaction whose outcome is unknown, and judges partial repayments on the current debt.
+* The risk engine warns when a lower threshold reaches open positions, dates the change in its output, and refuses weekly series, repeated columns and oversized numbers.
