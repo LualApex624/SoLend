@@ -1,0 +1,36 @@
+# Rust and Anchor
+target/
+.anchor/
+test-ledger/
+
+# Node
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Secrets and keys
+.env*
+!.env.example
+*-keypair.json
+id.json
+*.pem
+*.key
+
+# Local tooling and OS
+.claude/
+.DS_Store
+*.log
