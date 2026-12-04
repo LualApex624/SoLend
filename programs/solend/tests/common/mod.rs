@@ -15,6 +15,7 @@ use solana_transaction::Transaction;
 const DEPLOY_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/deploy");
 
 pub mod borrower;
+pub mod liquidator;
 pub mod oracle;
 pub mod protocol;
 
