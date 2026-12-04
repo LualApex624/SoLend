@@ -9,7 +9,7 @@
 | 3 | Taux d'intérêt et virgule fixe | fait | [disponible](guides/03-taux-d-interet.md) | [02](../exercises/ex02-utilization/README.md), [03](../exercises/ex03-borrow-rate/README.md), [04](../exercises/ex04-interest-index/README.md) |
 | 4 | Lending Pool | fait | à venir | à venir |
 | 5 | Collatéral et oracle | fait | à venir | à venir |
-| 6 | Borrowing | à faire | à venir | à venir |
+| 6 | Borrowing | fait | à venir | à venir |
 | 7 | Liquidation | à faire | à venir | à venir |
 | 8 | Moteur de risque Python | à faire | à venir | à venir |
 | 8 bis | Interface web | à faire | à venir | à venir |

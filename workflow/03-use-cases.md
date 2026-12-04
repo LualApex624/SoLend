@@ -100,7 +100,7 @@ Erreurs de prix communes : `InvalidOracleAccount`, `PriceFeedMismatch`, `PriceNo
 ### UC9 : rembourser
 * **Préconditions** : une dette. N'importe qui peut payer pour la position.
 * **Scénario nominal** : accumulation, transfert vers le coffre, réduction de la dette. La valeur maximale du montant signifie « tout ».
-* **Erreurs** : `ZeroAmount`, `NoDebt`, `DustDebtRemaining`.
+* **Erreurs** : `ZeroAmount`, `NoDebt`, `DustDebtRemaining`, `PoolMismatch`.
 
 ### UC10 : liquider
 * **Préconditions** : `HF < 1`, prix valides.
