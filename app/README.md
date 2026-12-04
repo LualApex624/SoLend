@@ -32,6 +32,10 @@ Open <http://localhost:5173>. In the wallet menu, create a temporary test wallet
 
 The script never reads your Solana wallet: it creates throwaway keys in memory. The test faucet answers this machine only. `solana-test-validator` itself listens on every network interface (ports 8899, 8900 and 9900), so keep your firewall on when the network is not yours.
 
+## Operator commands
+
+`pnpm --dir app ops` lists them: `export`, `risk-update`, `pause`, `create-market`, `prices` and `give-tokens`. Each one that builds a transaction is a dry run until `--send`, which needs `--keypair` and the name of the cluster typed in a terminal. The [Devnet runbook](../docs/devnet.md) shows every command.
+
 ## How the app finds its market
 
 It reads `public/deployment.json` at run time (written by `pnpm localnet`, ignored by Git):
@@ -65,6 +69,7 @@ Content-Security-Policy: frame-ancestors 'none'
 | `src/ui` | Views and controls |
 | `src/generated` | Codama clients, rebuilt with `pnpm generate` after `anchor build` |
 | `scripts/localnet` | Local validator, demo market and faucet |
+| `scripts/ops` | Operator commands |
 | `tests`, `e2e` | Unit tests and browser journeys |
 
 ## Checks

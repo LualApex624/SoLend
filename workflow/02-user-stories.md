@@ -78,8 +78,8 @@ En tant qu'administrateur, je veux créer un marché pour regrouper des pools so
 * **Given** une dette
 * **When** je rembourse une partie ou le tout
 * **Then** ma dette baisse, même si l'oracle est en panne ou le pool en pause
-* **Given** une dette passée sous un `min_borrow` relevé après mon emprunt
-* **When** j'en rembourse une partie
+* **Given** un `min_borrow` relevé après mon emprunt
+* **When** je rembourse une partie, en laissant au moins le minimum accepté à l'emprunt
 * **Then** c'est accepté
 
 ### US-12 : retirer mon collatéral et fermer (P1)
@@ -111,7 +111,7 @@ En tant qu'administrateur, je veux créer un marché pour regrouper des pools so
 * **Then** c'est refusé
 * **Given** un montant qui laisserait une miette de collatéral sous une dette impayable
 * **When** j'appelle `liquidate`
-* **Then** c'est refusé avec `DustCollateralRemaining`
+* **Then** c'est refusé avec `DustCollateralRemaining`, et l'application propose au plus un montant que le programme accepte
 
 ### US-16 : solder une position insolvable (P1)
 * **Given** une position dont le collatéral vaut moins que la dette augmentée du bonus

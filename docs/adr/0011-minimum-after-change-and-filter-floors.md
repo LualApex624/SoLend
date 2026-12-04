@@ -1,7 +1,7 @@
 # ADR-0011 : minimum relevé, miette de collatéral et planchers des filtres de prix
 
 **Date** : 2026-12-04
-**Statut** : acceptée, complète les ADR [0003](0003-pyth-oracle-and-price-validity.md), [0007](0007-liquidation-and-bad-debt.md) et [0008](0008-governance-and-risk-bounds.md)
+**Statut** : acceptée, complète les ADR [0003](0003-pyth-oracle-and-price-validity.md), [0007](0007-liquidation-and-bad-debt.md) et [0008](0008-governance-and-risk-bounds.md). La règle du minimum est précisée par l'[ADR-0012](0012-minimum-agreed-at-borrow.md)
 
 ## Contexte
 

@@ -40,11 +40,11 @@ The command writes into `risk-output/`:
 ../.venv/bin/python -m solend_risk apply --proposal risk-output/risk-proposal.json --pool-config examples/pool-config.json --symbol SOL --step --out risk-output/next-pool-config.json
 ```
 
-`apply` changes three parameters of one pool and refuses what the program would refuse: bounds (price age 30 to 300 seconds, price confidence 50 to 500 bps among them), `LTV < threshold`, `threshold × (1 + bonus) < 100%`, a threshold decrease above 500 bps, or a second decrease within an hour. With `--step`, a larger decrease moves 500 bps at a time. Export the on chain configuration again before each step.
+`apply` changes three parameters of one pool and refuses what the program would refuse: bounds (price age 30 to 300 seconds, price confidence 50 to 500 bps among them), `LTV < threshold`, `threshold × (1 + bonus) < 100%`, a threshold decrease above 500 bps, or a second decrease within an hour. With `--step`, a larger decrease moves 500 bps at a time. Export the on chain configuration again before each step, with `pnpm --dir app ops export`.
 
 A lower threshold reaches positions that are already open, so `apply` prints the health factor under which they become liquidatable once the change is signed. It also writes `lastThresholdDecreaseAt` into the new file, so that running it again on its own output waits for the cooldown. That date describes the file only: the program starts its own clock when the change is signed.
 
-The result is a file. The risk authority reviews it and signs `update_risk_config` with its own wallet. The program checks every rule again.
+The result is a file. The risk authority reviews it and signs `update_risk_config` with `pnpm --dir app ops risk-update` and its own key. The program checks every rule again. The [Devnet runbook](../docs/devnet.md#7-update-risk-parameters) shows the whole loop.
 
 ## How a proposal is computed
 

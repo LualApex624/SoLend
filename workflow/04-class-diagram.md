@@ -68,6 +68,7 @@ classDiagram
         +Pubkey debt_pool
         +u64 collateral_amount
         +u128 scaled_debt
+        +u64 agreed_min_borrow
     }
     Market "1" --> "0..*" Pool : regroupe
     Pool "1" *-- "1" RiskConfig

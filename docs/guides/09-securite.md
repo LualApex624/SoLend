@@ -285,6 +285,8 @@ Les 7 erreurs survivantes, introduites une par une :
 
 Les deux premières ont été reproduites avec la fonction `quote`, sur une copie. Elles ne figurent pas parmi les risques écrits du rapport.
 
+> **Mise à jour (phase 10).** Les deux premières limites ci dessous ont été traitées après ce tag : voir l'[ADR-0012](../adr/0012-minimum-agreed-at-borrow.md). Les deux bornes de `liquidation.rs` et le refus avant diffusion listés plus haut ont aussi reçu un test.
+
 * **Un minimum relevé entre la moitié de la dette et la dette piège encore.** Avec la dette de Bob (6 440,806274 USDC, HF 0,9688), un minimum de 3 220,403136 laisse la moitié liquidable. À 3 220,403137, la dette devient « petite » : tout est liquidable. Si le minimum égale la dette, un remboursement partiel qui laisse moins est refusé, en liquidation comme par `Pool::repay` (ce second point vient de la lecture). Le commentaire « raising it traps nobody » (`liquidation.rs`, ligne 104) ne vaut que pour une dette passée **sous** le nouveau minimum.
 * **La règle de la miette peut refuser l'offre maximale.** Dette 205 USDC, minimum 100, seuil 95 %, bonus 5 %, 2,055 SOL à 100 $ (HF 0,952). Le close factor limite l'appel à 102,5 USDC. Cette offre est refusée (`DustCollateralRemaining`), 96 aussi, mais 95 passe. Il faut rembourser **moins**, alors que l'application conseille « Repay a little more ». À la lecture de `Liquidations.tsx` (lignes 135 et 148), elle afficherait aussi « Nothing » comme montant maximal.
 * **Un minimum relevé laisse revenir la miette** pour les dettes passées dessous (risque accepté par l'ADR 0011).

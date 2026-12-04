@@ -53,7 +53,7 @@ L'application ne fait que lire et préparer des transactions que le portefeuille
 flowchart TD
     HIST["Historique de prix"] --> ENG(["P3 : Moteur de risque Python"])
     SNAP[("Instantané des positions")] --> ENG
-    ACC[("Comptes on-chain")] -->|export en lecture seule| SNAP
+    ACC[("Comptes on-chain")] -->|pnpm ops export| SNAP
     ENG -->|rapport JSON| REP[("risk-report.json")]
     ENG -->|proposition JSON| PRO[("risk-proposal.json")]
     REP --> APP(["P1 : Application web"])
@@ -61,9 +61,9 @@ flowchart TD
     ACC -->|positions lues en direct| APP
     PRO --> CMD(["P5 : Commande apply"])
     CONF[("pool-config.json")] --> CMD
-    ACC -->|export en lecture seule| CONF
+    ACC -->|pnpm ops export| CONF
     CMD -->|configuration suivante| REV(["P4 : Relecture et signature humaine"])
-    REV -->|update_risk_config| PRG(["P2 : Programme solend"])
+    REV -->|pnpm ops risk-update| PRG(["P2 : Programme solend"])
     PRG --> ACC
 ```
 
@@ -71,4 +71,4 @@ flowchart TD
 
 Le moteur Python n'a aucune clé et aucun accès en écriture.
 
-L'application affiche le rapport et la proposition, et calcule elle-même l'exposition des positions ouvertes. Les deux exports « en lecture seule » ne sont pas encore écrits : des fichiers d'exemple les remplacent.
+L'application affiche le rapport et la proposition, et calcule elle-même l'exposition des positions ouvertes. `pnpm ops export` écrit l'instantané des positions et la configuration des pools sans rien signer.

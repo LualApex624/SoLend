@@ -13,6 +13,7 @@ A quantitative lending and borrowing protocol on Solana, built to be read and le
 * Anyone can liquidate an unhealthy position for a bonus. Losses that collateral cannot cover are recognized at once.
 * A Python engine measures price risk off chain and proposes parameters that a person reviews and signs.
 * A web app shows pools, health factors, liquidatable positions and risk figures, and simulates every transaction before a wallet signs it.
+* Operator commands create a demo market, publish its prices, apply reviewed parameters and pause pools. They are a dry run unless told otherwise.
 
 ## Architecture
 
@@ -21,8 +22,9 @@ flowchart LR
     app["Web app"] --> solend["solend program"]
     solend --> token["SPL Token program"]
     oracle["Pyth receiver or demo_oracle"] -. prices .-> solend
-    solend -. snapshots .-> risk["Python risk engine"]
-    risk -. reviewed proposal .-> authority["Risk authority"] --> solend
+    solend -. exports .-> risk["Python risk engine"]
+    risk -. reviewed proposal .-> authority["Risk authority"]
+    authority --> cli["Operator commands"] --> solend
 ```
 
 Accounts, instructions and module seams are described in [`docs/architecture.md`](docs/architecture.md). Decisions and their alternatives are in [`docs/adr/`](docs/adr/README.md).
@@ -73,6 +75,10 @@ All checks required before a merge:
 ```
 
 Program tests run in process with LiteSVM. Browser tests (`pnpm --dir app e2e`) use a throwaway validator on this machine. No transaction is sent to a public network.
+
+## Devnet
+
+[`docs/devnet.md`](docs/devnet.md) is the runbook: checks, deployment, demo market, price upkeep, parameter updates, pause and roll back. No Devnet deployment is recorded in this repository yet.
 
 ## Learn
 
