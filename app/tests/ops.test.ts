@@ -73,6 +73,7 @@ describe("positions export", () => {
     debtPool: addressOf(3),
     collateralAmount,
     scaledDebt,
+    agreedMinBorrow: 0n,
     exists: true,
   });
   const lent = {

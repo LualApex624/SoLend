@@ -127,7 +127,9 @@ fn quote(accounts: &Liquidate, max_repay: u64, now: i64) -> Result<liquidation::
         collateral_asset,
         threshold_bps: accounts.collateral_pool.risk.liquidation_threshold_bps,
         bonus_bps: accounts.collateral_pool.risk.liquidation_bonus_bps,
-        min_borrow: accounts.debt_pool.risk.min_borrow,
+        min_borrow: accounts
+            .position
+            .minimum_debt(accounts.debt_pool.risk.min_borrow),
         max_repay,
     })
     .map_err(quote_error)

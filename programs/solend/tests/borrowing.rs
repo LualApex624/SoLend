@@ -291,3 +291,36 @@ fn a_raised_minimum_never_blocks_a_partial_repayment() {
     // New debt still has to reach the new minimum.
     assert_error(market.borrow(&bob, 1), "BorrowTooSmall");
 }
+
+#[test]
+fn a_minimum_raised_up_to_a_debt_leaves_it_free_to_shrink() {
+    let mut market = walkthrough();
+    let bob = market.bob(8_000 * USDC);
+    market.protocol.set_min_borrow(&market.usdc, 8_000 * USDC);
+
+    market.repay(&bob, 1_000 * USDC).unwrap();
+
+    let pool = market.protocol.pool(&market.usdc);
+    assert_eq!(pool.total_borrows().unwrap(), 7_000 * USDC);
+}
+
+#[test]
+fn borrowing_again_accepts_the_minimum_of_the_day() {
+    let mut market = walkthrough();
+    let bob = market.bob(7_000 * USDC);
+    market.protocol.set_min_borrow(&market.usdc, 8_000 * USDC);
+
+    market.borrow(&bob, 1_000 * USDC).unwrap();
+
+    assert_error(market.repay(&bob, 1_000 * USDC), "DustDebtRemaining");
+}
+
+#[test]
+fn a_lowered_minimum_helps_open_debts_at_once() {
+    let mut market = walkthrough();
+    market.protocol.set_min_borrow(&market.usdc, 8_000 * USDC);
+    let bob = market.bob(8_000 * USDC);
+    market.protocol.set_min_borrow(&market.usdc, 1_000 * USDC);
+
+    market.repay(&bob, 7_000 * USDC).unwrap();
+}

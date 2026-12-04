@@ -19,6 +19,7 @@ pub struct LiquidationInput {
     pub collateral_asset: Asset,
     pub threshold_bps: u16,
     pub bonus_bps: u16,
+    /// Smallest debt this position is held to.
     pub min_borrow: u64,
     /// Most the liquidator is willing to repay.
     pub max_repay: u64,
@@ -101,7 +102,7 @@ pub fn quote(input: &LiquidationInput) -> Result<LiquidationQuote, QuoteError> {
     })
 }
 
-/// The pool minimum binds only a debt that already reaches it, so raising it traps nobody.
+/// The minimum binds only a debt that already reaches it.
 fn binding_minimum(input: &LiquidationInput) -> u64 {
     if input.debt >= input.min_borrow {
         input.min_borrow

@@ -40,6 +40,8 @@ export interface BorrowRecord {
   debtPool: Address;
   collateralAmount: bigint;
   scaledDebt: bigint;
+  /** The pool minimum in force at the last borrow. */
+  agreedMinBorrow: bigint;
   exists: boolean;
 }
 
@@ -116,7 +118,7 @@ export async function fetchHoldings(
   const borrows = pairs.map((pair, index): BorrowRecord => {
     const account = accounts[lenders.length * 2 + index];
     if (!account?.exists) {
-      return { ...pair, owner, collateralAmount: 0n, scaledDebt: 0n, exists: false };
+      return { ...pair, owner, collateralAmount: 0n, scaledDebt: 0n, agreedMinBorrow: 0n, exists: false };
     }
     return decodeBorrow(account);
   });
@@ -167,6 +169,7 @@ function fields(position: ReturnType<ReturnType<typeof getBorrowPositionDecoder>
     debtPool: position.debtPool,
     collateralAmount: position.collateralAmount,
     scaledDebt: position.scaledDebt,
+    agreedMinBorrow: position.agreedMinBorrow,
   };
 }
 

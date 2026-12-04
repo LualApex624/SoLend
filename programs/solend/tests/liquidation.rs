@@ -231,6 +231,20 @@ fn bad_debt_cannot_be_kept_alive_by_a_crumb_of_collateral() {
 }
 
 #[test]
+fn a_minimum_raised_up_to_a_debt_does_not_open_the_whole_of_it() {
+    let (mut market, bob, liquidator) = after_fall(99);
+    // The debt now counts as small under the new minimum, which Bob never agreed to.
+    market.protocol.set_min_borrow(&market.usdc, DEBT);
+
+    liquidate(&mut market, &bob, &liquidator, u64::MAX, 0).unwrap();
+
+    assert_eq!(
+        market.protocol.env.balance(&liquidator.debt_token),
+        6_000 * USDC
+    );
+}
+
+#[test]
 fn a_raised_minimum_leaves_the_close_factor_in_place() {
     let (mut market, bob, liquidator) = after_fall(99);
     market.protocol.set_min_borrow(&market.usdc, u64::MAX);

@@ -64,6 +64,8 @@ export type BorrowPosition = {
   collateralAmount: bigint;
   /** Debt divided by the borrow index, see `solend_math::debt`. */
   scaledDebt: bigint;
+  /** The pool minimum in force at the last borrow. */
+  agreedMinBorrow: bigint;
   bump: number;
 };
 
@@ -75,6 +77,8 @@ export type BorrowPositionArgs = {
   collateralAmount: number | bigint;
   /** Debt divided by the borrow index, see `solend_math::debt`. */
   scaledDebt: number | bigint;
+  /** The pool minimum in force at the last borrow. */
+  agreedMinBorrow: number | bigint;
   bump: number;
 };
 
@@ -89,6 +93,7 @@ export function getBorrowPositionEncoder(): FixedSizeEncoder<BorrowPositionArgs>
       ["debtPool", getAddressEncoder()],
       ["collateralAmount", getU64Encoder()],
       ["scaledDebt", getU128Encoder()],
+      ["agreedMinBorrow", getU64Encoder()],
       ["bump", getU8Encoder()],
     ]),
     (value) => ({ ...value, discriminator: BORROW_POSITION_DISCRIMINATOR }),
@@ -105,6 +110,7 @@ export function getBorrowPositionDecoder(): FixedSizeDecoder<BorrowPosition> {
     ["debtPool", getAddressDecoder()],
     ["collateralAmount", getU64Decoder()],
     ["scaledDebt", getU128Decoder()],
+    ["agreedMinBorrow", getU64Decoder()],
     ["bump", getU8Decoder()],
   ]);
 }
@@ -195,5 +201,5 @@ export async function fetchAllMaybeBorrowPosition(
 }
 
 export function getBorrowPositionSize(): number {
-  return 161;
+  return 169;
 }
