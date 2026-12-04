@@ -4,6 +4,7 @@ import {
   failedSingleTransactionPlanResult,
   SOLANA_ERROR__INSTRUCTION_ERROR__COMPUTATIONAL_BUDGET_EXCEEDED,
   SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
+  SOLANA_ERROR__JSON_RPC__SERVER_ERROR_SEND_TRANSACTION_PREFLIGHT_FAILURE,
   SolanaError,
   type Signature,
   type TransactionMessage,
@@ -98,6 +99,15 @@ describe("a send that ends in an error", () => {
   it("has nothing to follow when nothing was signed", () => {
     expect(unsettledSignature(failure(new Error("User rejected the request."), {}))).toBeNull();
     expect(unsettledSignature(new Error("block height exceeded"))).toBeNull();
+  });
+
+  it("has nothing to follow when the node refused it before sending", () => {
+    const preflight = new SolanaError(
+      SOLANA_ERROR__JSON_RPC__SERVER_ERROR_SEND_TRANSACTION_PREFLIGHT_FAILURE,
+      { accounts: null, logs: [], returnData: null, unitsConsumed: 0 } as never,
+    );
+
+    expect(unsettledSignature(failure(preflight, { signature }))).toBeNull();
   });
 
   it("has nothing to follow when the program refused the transaction", () => {
