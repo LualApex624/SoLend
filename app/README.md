@@ -1,0 +1,74 @@
+# SoLend web app
+
+> **Educational project. Not audited. Localnet and Devnet only.** The app refuses a mainnet endpoint.
+
+A React single page app that reads the market straight from an RPC node and prepares transactions for a wallet to sign. There is no backend.
+
+## Run it on this machine
+
+Build the programs at the repository root first, then install the pinned dependencies:
+
+```bash
+NO_DNA=1 anchor build
+```
+
+```bash
+pnpm --dir app install --frozen-lockfile
+```
+
+Start a local validator with a demo market, and keep it running:
+
+```bash
+pnpm --dir app localnet
+```
+
+In a second terminal:
+
+```bash
+pnpm --dir app dev
+```
+
+Open <http://localhost:5173>. In the wallet menu, create a temporary test wallet (it lives in the tab only) and ask for test funds.
+
+The script never reads your Solana wallet: it creates throwaway keys in memory. The test faucet answers this machine only. `solana-test-validator` itself listens on every network interface (ports 8899, 8900 and 9900), so keep your firewall on when the network is not yours.
+
+## How the app finds its market
+
+It reads `public/deployment.json` at run time (written by `pnpm localnet`, ignored by Git):
+
+| Field | Meaning |
+|-------|---------|
+| `cluster` | `localnet` or `devnet` |
+| `rpcUrl`, `rpcSubscriptionsUrl` | RPC endpoints, local ones for `localnet` |
+| `market` | market account address |
+| `pools` | `symbol`, `name`, `pool`, `priceAccount`, optional `riskSymbol` matching the risk report |
+| `faucetUrl` | localnet only |
+
+The risk view reads `public/risk/risk-report.json` and `public/risk/risk-proposal.json`. The committed copies come from synthetic prices and are labelled as such on screen.
+
+## Layout
+
+| Folder | Content |
+|--------|---------|
+| `src/math` | Pure mirror of the program arithmetic, in `bigint` |
+| `src/chain` | Account reading, instruction building, simulation and sending |
+| `src/ui` | Views and controls |
+| `src/generated` | Codama clients, rebuilt with `pnpm generate` after `anchor build` |
+| `scripts/localnet` | Local validator, demo market and faucet |
+| `tests`, `e2e` | Unit tests and browser journeys |
+
+## Checks
+
+```bash
+pnpm --dir app lint && pnpm --dir app typecheck && pnpm --dir app test && pnpm --dir app build
+```
+
+Browser journeys start their own validator and need a built program. Install the browser once:
+
+```bash
+pnpm --dir app exec playwright install chromium
+```
+
+```bash
+pnpm --dir app e2e
+```

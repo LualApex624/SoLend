@@ -12,6 +12,7 @@ A quantitative lending and borrowing protocol on Solana, built to be read and le
 * Prices come from a Pyth shaped oracle account, checked for ownership, freshness and confidence.
 * Anyone can liquidate an unhealthy position for a bonus. Losses that collateral cannot cover are recognized at once.
 * A Python engine measures price risk off chain and proposes parameters that a person reviews and signs.
+* A web app shows pools, health factors, liquidatable positions and risk figures, and simulates every transaction before a wallet signs it.
 
 ## Architecture
 
@@ -55,13 +56,23 @@ python3 -m venv .venv && .venv/bin/pip install -r risk-engine/requirements.txt
 .venv/bin/pytest -q risk-engine
 ```
 
+Web app on a local validator (details in [`app/README.md`](app/README.md)):
+
+```bash
+pnpm --dir app install --frozen-lockfile && pnpm --dir app localnet
+```
+
+```bash
+pnpm --dir app dev
+```
+
 All checks required before a merge:
 
 ```bash
 ./scripts/check.sh
 ```
 
-Tests run in process with LiteSVM. No transaction is sent to any network.
+Program tests run in process with LiteSVM. Browser tests (`pnpm --dir app e2e`) use a throwaway validator on this machine. No transaction is sent to a public network.
 
 ## Learn
 
