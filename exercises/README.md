@@ -21,6 +21,8 @@ Réécris toi même quelques points clés du protocole, avec des tests pour te c
 | [15](ts15-compute-unit-limit/README.md) | 8 bis | Choisir la limite d'unités de calcul (TypeScript) | Facile | 20 min | [ ] |
 | [16](ex16-minimum-and-crumb/README.md) | 9 | Le minimum de dette et la miette de collatéral | Moyenne à difficile | 40 min | [ ] |
 | [17](ex17-missing-account-check/README.md) | 9 | Trouver la vérification de compte oubliée | Moyenne | 40 min | [ ] |
+| [18](ts18-largest-offer/README.md) | 10 | La plus grande offre de liquidation acceptée (TypeScript) | Moyenne | 30 min | [ ] |
+| [19](ts19-guarded-command/README.md) | 10 | Les garde-fous avant la signature (TypeScript) | Moyenne | 40 min | [ ] |
 
 Guides associés : [phase 2](../docs/guides/02-squelette.md), [phase 3](../docs/guides/03-taux-d-interet.md), [phase 4](../docs/guides/04-pool-de-pret.md), [phase 5](../docs/guides/05-collateral-et-oracle.md), [phase 6](../docs/guides/06-emprunt.md) et [phase 7](../docs/guides/07-liquidation.md). Pour travailler sans modèle sous les yeux, fais l'exercice avant de lire les passages de code que le guide commente.
 
@@ -29,6 +31,8 @@ Guide des exercices Python : [phase 8](../docs/guides/08-moteur-de-risque.md). L
 Guide des exercices TypeScript : [phase 8 bis](../docs/guides/08bis-interface-web.md). Leur mode d'emploi est [plus bas](#exercices-typescript-à-partir-du-14).
 
 Guide des exercices 16 et 17 : [phase 9](../docs/guides/09-securite.md). Ils sont en Rust et suivent le mode d'emploi ci dessous. L'exercice 16 utilise `crates/solend-math` pour quelques outils, l'exercice 17 n'a aucune dépendance.
+
+Guide des exercices 18 et 19 : [phase 10](../docs/guides/10-devnet.md). Ils sont en TypeScript et suivent [le mode d'emploi TypeScript](#exercices-typescript-à-partir-du-14). Aucun des deux ne contacte un réseau ni ne lit de clé.
 
 ## Mode d'emploi
 
