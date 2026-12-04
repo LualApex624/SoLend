@@ -39,5 +39,6 @@ export const PROGRAM_ERRORS: Readonly<Record<number, string>> = {
   "6036": "A healthy position cannot be liquidated",
   "6037": "This repayment would seize nothing",
   "6038": "A liquidation threshold can only drop by 5 points at a time",
-  "6039": "The liquidation threshold was lowered less than an hour ago"
+  "6039": "The liquidation threshold was lowered less than an hour ago",
+  "6040": "This repayment would leave a crumb of collateral under an unpayable debt"
 };

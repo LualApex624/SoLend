@@ -145,6 +145,10 @@ describe("repay", () => {
     });
   });
 
+  it("lets a debt below a raised minimum shrink", () => {
+    expect(checkRepay({ ...input, minBorrow: U64_MAX, text: "100" })).toMatchObject({ ok: true });
+  });
+
   it.each([
     [{ text: "7995" }, "This would leave less than 10 USDC of debt. Repay less, or everything."],
     [{ text: "8000", wallet: 100n * USDC }, "You only hold 100 USDC."],
@@ -167,6 +171,10 @@ describe("liquidation", () => {
   });
 
   it.each([
+    [
+      { status: "crumb" },
+      "This would leave almost no collateral under a debt it cannot pay. Repay a little more.",
+    ],
     [{ status: "healthy" }, "This position is healthy."],
     [{ status: "dust" }, "This repayment would leave a debt below the pool minimum."],
     [{ status: "nothing" }, "This repayment is too small to seize any collateral."],

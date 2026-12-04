@@ -155,4 +155,18 @@ describe("liquidation quote", () => {
     const quoted = input(75n, { maxRepay: 6_440_806_274n - USDC });
     expect(quoteLiquidation(quoted).status).toBe("dust");
   });
+
+  it.each([
+    [4_751_904_761n, "ready"],
+    [4_751_904_763n, "crumb"],
+    [4_761_904_761n, "crumb"],
+  ])("offered %s against bad debt, answers %s", (maxRepay, status) => {
+    expect(quoteLiquidation(input(50n, { maxRepay })).status).toBe(status);
+  });
+
+  it("keeps the close factor when the minimum is raised above the debt", () => {
+    expect(quoteLiquidation(input(78n, { minBorrow: U64_MAX }))).toMatchObject({
+      repay: 3_220_403_137n,
+    });
+  });
 });

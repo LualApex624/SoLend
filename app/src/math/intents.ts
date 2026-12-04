@@ -41,6 +41,7 @@ export function describeAmount(amount: bigint, token: Token): string {
 const LIQUIDATION_REFUSALS = {
   healthy: "This position is healthy.",
   dust: "This repayment would leave a debt below the pool minimum.",
+  crumb: "This would leave almost no collateral under a debt it cannot pay. Repay a little more.",
   nothing: "This repayment is too small to seize any collateral.",
 } as const;
 
@@ -160,7 +161,8 @@ export function checkRepay(input: {
   const clears = parsed.amount >= debt;
   const needed = clears ? debt : parsed.amount;
   if (needed > wallet) return refuse(`You only hold ${describeAmount(wallet, token)}.`);
-  if (!clears && debt - parsed.amount < minBorrow) {
+  // A debt already under the minimum, after it was raised, stays free to shrink.
+  if (!clears && debt >= minBorrow && debt - parsed.amount < minBorrow) {
     return refuse(
       `This would leave less than ${describeAmount(minBorrow, token)} of debt. Repay less, or everything.`,
     );
