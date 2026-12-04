@@ -1,0 +1,9 @@
+[package]
+name = "solend-math"
+description = "Pure fixed point finance used by the SoLend program"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+uint = { workspace = true }
