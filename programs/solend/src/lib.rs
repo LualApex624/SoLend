@@ -122,4 +122,13 @@ pub mod solend {
     pub fn repay(ctx: Context<Repay>, amount: u64) -> Result<()> {
         instructions::repay(ctx, amount)
     }
+
+    /// Lets anyone repay an unhealthy debt in exchange for collateral and a bonus.
+    pub fn liquidate(
+        ctx: Context<Liquidate>,
+        max_repay: u64,
+        min_collateral_out: u64,
+    ) -> Result<()> {
+        instructions::liquidate(ctx, max_repay, min_collateral_out)
+    }
 }

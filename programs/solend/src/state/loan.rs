@@ -1,12 +1,22 @@
 //! Loan accounting. Interest must already be accrued when these run.
 
 use anchor_lang::prelude::*;
-use solend_math::debt;
+use solend_math::{
+    debt::{self, Repayment},
+    WAD,
+};
 
 use crate::{
     errors::{OrMathError, SolendError},
     state::{BorrowPosition, Pool, PAUSE_BORROW},
 };
+
+#[derive(Debug, Clone, Copy)]
+pub struct WriteOff {
+    pub amount: u64,
+    /// Part covered by protocol reserves, with 18 extra decimals.
+    pub from_reserves_wad: u128,
+}
 
 impl Pool {
     /// Does not look at the collateral: the caller must check the limit.
@@ -44,7 +54,42 @@ impl Pool {
             let owed = debt::debt_amount(remaining, self.borrow_index).math()?;
             require!(owed >= self.risk.min_borrow, SolendError::DustDebtRemaining);
         }
-        position.scaled_debt = remaining;
+        self.book_payment(position, payment)?;
+        Ok(payment.amount)
+    }
+
+    /// Takes the repayment of a liquidation. Its quote has already ruled on dust.
+    pub fn collect_liquidation(
+        &mut self,
+        position: &mut BorrowPosition,
+        amount: u64,
+    ) -> Result<()> {
+        let payment = debt::repayment(position.scaled_debt, amount, self.borrow_index).math()?;
+        require!(payment.amount == amount, SolendError::MathOverflow);
+        self.book_payment(position, payment)
+    }
+
+    /// Erases a debt nothing secures. Reserves pay first, lenders absorb the rest.
+    pub fn write_off(&mut self, position: &mut BorrowPosition) -> Result<WriteOff> {
+        let amount = debt::debt_amount(position.scaled_debt, self.borrow_index).math()?;
+        self.total_scaled_debt = self
+            .total_scaled_debt
+            .checked_sub(position.scaled_debt)
+            .ok_or(SolendError::MathOverflow)?;
+        position.scaled_debt = 0;
+        let absorbed = self.reserves_wad.min(u128::from(amount) * WAD);
+        self.reserves_wad -= absorbed;
+        Ok(WriteOff {
+            amount,
+            from_reserves_wad: absorbed,
+        })
+    }
+
+    fn book_payment(&mut self, position: &mut BorrowPosition, payment: Repayment) -> Result<()> {
+        position.scaled_debt = position
+            .scaled_debt
+            .checked_sub(payment.scaled_reduction)
+            .ok_or(SolendError::MathOverflow)?;
         self.total_scaled_debt = self
             .total_scaled_debt
             .checked_sub(payment.scaled_reduction)
@@ -53,6 +98,6 @@ impl Pool {
             .cash
             .checked_add(payment.amount)
             .ok_or(SolendError::MathOverflow)?;
-        Ok(payment.amount)
+        Ok(())
     }
 }

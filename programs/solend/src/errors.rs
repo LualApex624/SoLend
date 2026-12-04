@@ -1,5 +1,5 @@
 use anchor_lang::prelude::*;
-use solend_math::MathError;
+use solend_math::{liquidation::QuoteError, MathError};
 
 #[error_code]
 pub enum SolendError {
@@ -75,6 +75,10 @@ pub enum SolendError {
     NoDebt,
     #[msg("The remaining debt would be below the pool minimum")]
     DustDebtRemaining,
+    #[msg("A healthy position cannot be liquidated")]
+    PositionHealthy,
+    #[msg("This repayment would seize nothing")]
+    NothingToLiquidate,
     #[msg("A liquidation threshold can only drop by 5 points at a time")]
     ThresholdDecreaseTooLarge,
     #[msg("The liquidation threshold was lowered less than an hour ago")]
@@ -89,5 +93,15 @@ pub(crate) trait OrMathError<T> {
 impl<T> OrMathError<T> for core::result::Result<T, MathError> {
     fn math(self) -> Result<T> {
         self.map_err(|_| error!(SolendError::MathOverflow))
+    }
+}
+
+/// Turns a refused liquidation quote into the program error.
+pub(crate) fn quote_error(error: QuoteError) -> Error {
+    match error {
+        QuoteError::PositionHealthy => error!(SolendError::PositionHealthy),
+        QuoteError::NothingToLiquidate => error!(SolendError::NothingToLiquidate),
+        QuoteError::DustDebtRemaining => error!(SolendError::DustDebtRemaining),
+        QuoteError::Math(_) => error!(SolendError::MathOverflow),
     }
 }

@@ -9,5 +9,6 @@ mod pool;
 pub use borrow::*;
 pub use config::*;
 pub use lender::*;
+pub use loan::*;
 pub use market::*;
 pub use pool::*;

@@ -112,9 +112,9 @@ classDiagram
     }
     class LiquidationInput {
         +u64 debt
+        +Asset debt_asset
         +u64 collateral
-        +u128 debt_price
-        +u128 collateral_price
+        +Asset collateral_asset
         +u16 threshold_bps
         +u16 bonus_bps
         +u64 min_borrow
@@ -127,7 +127,7 @@ classDiagram
     }
     LiquidationInput ..> LiquidationQuote : quote()
     Asset *-- Price
-    Price ..> LiquidationInput : fournit les prix
+    Asset ..> LiquidationInput : prix et décimales
 ```
 
 **Comment le lire.** Les flèches pointillées signifient « sert à produire ».

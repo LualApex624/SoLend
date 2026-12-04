@@ -94,3 +94,21 @@ pub struct Repaid {
     pub payer: Pubkey,
     pub amount: u64,
 }
+
+#[event]
+pub struct Liquidated {
+    pub debt_pool: Pubkey,
+    pub position: Pubkey,
+    pub liquidator: Pubkey,
+    pub repaid: u64,
+    pub seized: u64,
+}
+
+#[event]
+pub struct BadDebtRealized {
+    pub pool: Pubkey,
+    pub position: Pubkey,
+    pub amount: u64,
+    /// Part covered by protocol reserves, with 18 extra decimals.
+    pub from_reserves_wad: u128,
+}

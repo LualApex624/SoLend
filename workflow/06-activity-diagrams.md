@@ -117,18 +117,19 @@ flowchart TD
     B --> C["saisi = valeur remboursée avec bonus"]
     C --> D{saisi dépasse le collatéral ?}
     D -->|oui| E["saisi = tout, remboursé réduit"]
-    D -->|non| F{reste de dette sous min_borrow et non nul ?}
-    F -->|oui| X1["DustDebtRemaining"]
-    F -->|non| G
+    D -->|non| G
     E --> G{saisi ou remboursé nul ?}
     G -->|oui| X2["NothingToLiquidate"]
-    G -->|non| H{saisi sous min_collateral_out ?}
+    G -->|non| F{il reste du collatéral et une dette sous min_borrow ?}
+    F -->|oui| X1["DustDebtRemaining"]
+    F -->|non| H{saisi sous min_collateral_out ?}
     H -->|oui| X3["SlippageExceeded"]
-    H -->|non| I["deux transferts"]
+    H -->|non| I["mettre à jour la position et les deux pools"]
     I --> J{plus de collatéral et dette restante ?}
     J -->|oui| K["effacer la créance : réserves puis prêteurs"]
-    J -->|non| L([terminé])
+    J -->|non| L["deux transferts"]
     K --> L
+    L --> M([terminé])
     classDef refus fill:#fdecec,stroke:#c0392b,color:#7b1f15
     class X1,X2,X3 refus
 ```

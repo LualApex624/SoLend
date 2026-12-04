@@ -13,3 +13,4 @@ All notable changes to this project are listed here. Versions are Git tags.
 * Lending pools: creation within bounds, deposit, withdraw, pause, rate model updates and reserve collection.
 * Borrow positions with isolated collateral, a checked price oracle, throttled risk parameter updates and demo price publishing.
 * Borrowing within the loan to value, and repayment by any wallet at any time.
+* Liquidation with a close factor, a bonus and immediate write off of bad debt.
