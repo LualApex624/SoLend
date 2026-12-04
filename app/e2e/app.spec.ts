@@ -179,3 +179,12 @@ test("fits a narrow phone and stays usable by keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.locator("main")).toBeFocused();
 });
+
+test("ships a content policy that only runs its own scripts", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute(
+    "content",
+    /script-src 'self';/,
+  );
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
