@@ -215,6 +215,8 @@ Pour ce guide, sur une copie du tag : 171 tests web et 173 tests Rust passent, c
 
 ### Ce qu'aucun test web ne détecte
 
+> **Mise à jour après le tag.** `app/tests/ops-guards.test.ts` couvre maintenant les quatre premières lignes du tableau ci dessous, le choix du signataire, `minimumDebt` et la lecture du minimum accepté. Les vues et la ligne de commande `main.ts` restent sans test.
+
 Chaque erreur ci dessous a été introduite : **les 171 tests web passaient toujours**.
 
 | Erreur introduite | Conséquence |
@@ -229,7 +231,9 @@ Chaque erreur ci dessous a été introduite : **les 171 tests web passaient touj
 
 Le guide d'exploitation dit les commandes couvertes par des tests navigateur. À la lecture, `app/e2e/ops.spec.ts` (lignes 13 à 18) importe leurs **modules**, pas `main.ts` : les options, la saisie au terminal et l'écriture des fichiers n'y passent pas.
 
-### Limites constatées au tag, non corrigées
+### Limites constatées au tag
+
+> **Mise à jour après le tag.** Les points sur la boucle des prix, la lecture de `risk-update` et `--pool ""` sont corrigés, chacun avec un test d'abord rouge. `--every` est borné entre 30 et 240 secondes. Le commentaire de la marge dit désormais ce qu'elle absorbe vraiment. La boucle est passée dans `app/scripts/ops/prices.ts`. Les numéros de ligne de ce guide restent ceux du tag.
 
 * **Une lecture ratée arrête la boucle des prix.** `fetchMarket` et `priceStep` (`main.ts`, ligne 219) ne sont protégés par aucun `catch` dans la boucle : l'erreur remonte à la ligne 248 et le programme sort. Cinq minutes plus tard, les prix sont périmés : ni emprunt, ni retrait de collatéral avec une dette, ni liquidation. Constat de **lecture**, non reproduit (il faudrait signer). Surveille ce terminal.
 * **La marge de 0,5 % tolère moins de baisse qu'elle ne le suggère.** Dans l'exemple, l'offre 95,235715 passe à 99,76 $ et devient une miette à 99,75 $ (vérifié sur la copie). La marge porte sur l'offre (0,48 USDC), la baisse sur tout le collatéral (environ 196 USDC après bonus). La transaction échoue alors, sans perte de fonds hors frais.

@@ -4,7 +4,7 @@ How to put SoLend on Solana Devnet, run its demo market, and stop it.
 
 > **Educational project. Not audited.** Devnet only: its tokens are worth nothing. Never follow these steps against mainnet. The operator commands and the app refuse a mainnet node.
 
-**Status:** this repository records no Devnet deployment yet. The program deploy and upgrade commands were rehearsed on a local validator with throwaway keys, and the operator commands are covered by browser tests on a local validator. Neither has run against Devnet.
+**Status:** this repository records no Devnet deployment yet. The program deploy and upgrade commands were rehearsed on a local validator with throwaway keys. The modules behind the operator commands are tested, one full journey on a local validator among them, while the command line that reads the options has no automated test. None of this has run against Devnet.
 
 All commands run from the repository root. Every command that signs names its keypair and its network, so your global Solana CLI configuration stays as it is.
 
@@ -171,7 +171,7 @@ Pools refuse a price older than five minutes. Leave this running in its own term
 pnpm --dir app ops prices --deployment app/public/deployment.json --every 120 --keypair ~/.config/solana/solend-devnet.json --send
 ```
 
-One confirmation covers the loop, which only republishes what the chain holds. Ctrl+C stops it. To move a price, run it once with `--set tSOL=140`.
+One confirmation covers the loop, which only republishes what the chain holds. `--every` takes 30 to 240 seconds. A refresh that fails is reported and tried again at the next turn, so glance at that terminal. Ctrl+C stops it. To move a price, run it once with `--set tSOL=140`.
 
 ### Give test tokens to a wallet
 
