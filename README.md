@@ -1,0 +1,65 @@
+# SoLend
+
+A quantitative lending and borrowing protocol on Solana, built to be read and learned from.
+
+> **Educational project. Not audited. Localnet and Devnet only.** Do not deposit anything of value.
+
+## What it does
+
+* Lenders deposit one token into a pool and earn interest through pool shares.
+* Borrowers lock a collateral token and borrow another one, within a loan to value limit.
+* Interest follows a kinked utilization curve.
+* Prices come from a Pyth shaped oracle account, checked for ownership, freshness and confidence.
+* Anyone can liquidate an unhealthy position for a bonus. Losses that collateral cannot cover are recognized at once.
+* A Python engine measures price risk off chain and proposes parameters that a person reviews and signs.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    app["Web app"] --> solend["solend program"]
+    solend --> token["SPL Token program"]
+    oracle["Pyth receiver or demo_oracle"] -. prices .-> solend
+    solend -. snapshots .-> risk["Python risk engine"]
+    risk -. reviewed proposal .-> authority["Risk authority"] --> solend
+```
+
+Accounts, instructions and module seams are described in [`docs/architecture.md`](docs/architecture.md). Decisions and their alternatives are in [`docs/adr/`](docs/adr/README.md).
+
+## Requirements
+
+| Tool | Version |
+|------|---------|
+| Rust | 1.97.1, from `rust-toolchain.toml` |
+| Solana CLI | 4.1.2 |
+| Anchor CLI | 1.2.2 |
+| Python | 3.13 |
+| Node.js and pnpm | 22 or later, 10 or later |
+
+`Anchor.toml` pins the Solana CLI version: running `anchor` inside this repository switches the active Solana release to it.
+
+## Build and test
+
+```bash
+NO_DNA=1 anchor build
+cargo test
+```
+
+All checks required before a merge:
+
+```bash
+./scripts/check.sh
+```
+
+Tests run in process with LiteSVM. No transaction is sent to any network.
+
+## Learn
+
+* [`workflow/`](workflow/README.md): the whole protocol explained without code (French).
+* [`docs/guides/`](docs/guides/): one guide per build phase (French).
+* [`exercises/`](exercises/): rewrite key parts yourself, with tests and hints (French).
+* [`docs/ROADMAP.md`](docs/ROADMAP.md): progress.
+
+## Security
+
+See [`SECURITY.md`](SECURITY.md).
