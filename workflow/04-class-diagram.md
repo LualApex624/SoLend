@@ -91,6 +91,17 @@ classDiagram
         +lower() u128
         +upper() u128
     }
+    class RateCurve {
+        +u128 base
+        +u128 slope1
+        +u128 slope2
+        +u128 kink
+        +borrow_rate(utilization) u128
+    }
+    class Repayment {
+        +u64 amount
+        +u128 scaled_reduction
+    }
     class Accrual {
         +u128 borrow_index
         +u128 reserves_wad

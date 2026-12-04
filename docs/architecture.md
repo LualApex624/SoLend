@@ -99,7 +99,8 @@ The two pools of a `BorrowPosition` must belong to the same `Market`.
 | Module | Interface | Hides |
 |--------|-----------|-------|
 | `solend_math::fixed` | `mul_div(a, b, d, Rounding)` | 256 bit intermediates |
-| `solend_math::rate` | utilization, borrow rate, supply rate, accrual | Kink formula and index update |
+| `solend_math::rate` | utilization, borrow rate, supply rate | Kink formula |
+| `solend_math::interest` | `accrue` | Index update and reserve share |
 | `solend_math::shares` | assets to shares and back | Virtual offset and rounding direction |
 | `solend_math::debt` | scaled debt and current debt | Debt precision |
 | `solend_math::health` | values, health factor, borrow limit | Decimals and price scaling |
