@@ -57,3 +57,25 @@ pub struct Withdrawn {
     pub amount: u64,
     pub shares: u128,
 }
+
+#[event]
+pub struct RiskConfigUpdated {
+    pub pool: Pubkey,
+    pub ltv_bps: u16,
+    pub liquidation_threshold_bps: u16,
+    pub liquidation_bonus_bps: u16,
+}
+
+#[event]
+pub struct CollateralDeposited {
+    pub pool: Pubkey,
+    pub position: Pubkey,
+    pub amount: u64,
+}
+
+#[event]
+pub struct CollateralWithdrawn {
+    pub pool: Pubkey,
+    pub position: Pubkey,
+    pub amount: u64,
+}

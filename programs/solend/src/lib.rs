@@ -4,11 +4,13 @@ use anchor_lang::prelude::*;
 pub mod errors;
 pub mod events;
 pub mod instructions;
+mod oracle;
+mod solvency;
 pub mod state;
 mod token;
 
 use instructions::*;
-use state::{PoolConfig, RateModel};
+use state::{PoolConfig, RateModel, RiskConfig};
 
 declare_id!("2iGjHE4R6AQgN86vrEeiYaHJqTfCrWe3W77CnmJPVtcz");
 
@@ -51,6 +53,11 @@ pub mod solend {
         instructions::update_rate_model(ctx, rate_model)
     }
 
+    /// Replaces the risk parameters of a pool within the coded bounds.
+    pub fn update_risk_config(ctx: Context<UpdateRiskConfig>, risk: RiskConfig) -> Result<()> {
+        instructions::update_risk_config(ctx, risk)
+    }
+
     /// Pauses or resumes new deposits, collateral and borrows.
     pub fn set_pause(ctx: Context<SetPause>, flags: u8) -> Result<()> {
         instructions::set_pause(ctx, flags)
@@ -84,5 +91,25 @@ pub mod solend {
     /// Closes an empty lender position and refunds its rent.
     pub fn close_lender_position(ctx: Context<CloseLenderPosition>) -> Result<()> {
         instructions::close_lender_position(ctx)
+    }
+
+    /// Creates the account linking one collateral pool to one debt pool.
+    pub fn open_borrow_position(ctx: Context<OpenBorrowPosition>) -> Result<()> {
+        instructions::open_borrow_position(ctx)
+    }
+
+    /// Locks tokens as security for a borrow position.
+    pub fn deposit_collateral(ctx: Context<DepositCollateral>, amount: u64) -> Result<()> {
+        instructions::deposit_collateral(ctx, amount)
+    }
+
+    /// Releases collateral, as long as the remaining part still covers the debt.
+    pub fn withdraw_collateral(ctx: Context<WithdrawCollateral>, amount: u64) -> Result<()> {
+        instructions::withdraw_collateral(ctx, amount)
+    }
+
+    /// Closes a position without debt or collateral and refunds its rent.
+    pub fn close_borrow_position(ctx: Context<CloseBorrowPosition>) -> Result<()> {
+        instructions::close_borrow_position(ctx)
     }
 }

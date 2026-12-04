@@ -35,6 +35,40 @@ pub enum SolendError {
     InsufficientReserves,
     #[msg("The position still holds funds or debt")]
     PositionNotEmpty,
+    #[msg("A market needs an oracle program")]
+    InvalidOracleProgram,
+    #[msg("The collateral and debt pools must be different")]
+    SamePool,
+    #[msg("The pools belong to different markets")]
+    PoolMismatch,
+    #[msg("New collateral is paused for this pool")]
+    CollateralPaused,
+    #[msg("This asset cannot be used as collateral")]
+    NotACollateral,
+    #[msg("The pool collateral cap would be exceeded")]
+    CollateralCapExceeded,
+    #[msg("The position does not hold that much collateral")]
+    InsufficientCollateral,
+    #[msg("The debt would exceed what the collateral allows")]
+    ExceedsBorrowLimit,
+    #[msg("This position has debt, both price accounts are required")]
+    MissingOracleAccounts,
+    #[msg("The price account is not one this pool trusts")]
+    InvalidOracleAccount,
+    #[msg("The price update is not fully verified")]
+    PriceNotVerified,
+    #[msg("The price update belongs to another feed")]
+    PriceFeedMismatch,
+    #[msg("The price is too old")]
+    StalePrice,
+    #[msg("The price is not usable")]
+    InvalidPrice,
+    #[msg("The price is too uncertain")]
+    ConfidenceTooWide,
+    #[msg("A liquidation threshold can only drop by 5 points at a time")]
+    ThresholdDecreaseTooLarge,
+    #[msg("The liquidation threshold was lowered less than an hour ago")]
+    ThresholdCooldownActive,
 }
 
 /// Turns a math failure into the program error.
