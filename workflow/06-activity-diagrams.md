@@ -57,7 +57,7 @@ flowchart TD
 
 **Comment le lire.** Le même enchaînement s'applique à chaque prix lu.
 
-Un prix doit passer toutes les portes. Il n'existe aucun chemin « avec avertissement ».
+Un prix doit passer toutes les portes. Il n'existe aucun chemin « avec avertissement ». Les deux filtres réglables ont un plancher (30 s, 0,5 %) pour qu'aucun réglage ne bloque les liquidations.
 
 ## Retrait de collatéral
 
@@ -107,7 +107,7 @@ flowchart TD
 
 **Comment le lire.** Ce diagramme s'arrête au calcul du devis, détaillé juste après.
 
-La gravité de la situation décide de la part de dette qu'on peut rembourser.
+La gravité de la situation décide de la part de dette qu'on peut rembourser. Une dette est petite si elle ne dépasse pas deux fois le minimum applicable, qui vaut zéro quand `min_borrow` a été relevé au dessus d'elle.
 
 ## Liquidation : exécuter
 
@@ -120,9 +120,13 @@ flowchart TD
     D -->|non| G
     E --> G{saisi ou remboursé nul ?}
     G -->|oui| X2["NothingToLiquidate"]
-    G -->|non| F{il reste du collatéral et une dette sous min_borrow ?}
+    G -->|non| N{il reste du collatéral et de la dette ?}
+    N -->|non| H{saisi sous min_collateral_out ?}
+    N -->|oui| F{dette restante sous le minimum applicable ?}
     F -->|oui| X1["DustDebtRemaining"]
-    F -->|non| H{saisi sous min_collateral_out ?}
+    F -->|non| P{collatéral restant trop petit pour rembourser ce minimum ?}
+    P -->|oui| X4["DustCollateralRemaining"]
+    P -->|non| H
     H -->|oui| X3["SlippageExceeded"]
     H -->|non| I["mettre à jour la position et les deux pools"]
     I --> J{plus de collatéral et dette restante ?}
@@ -131,12 +135,12 @@ flowchart TD
     K --> L
     L --> M([terminé])
     classDef refus fill:#fdecec,stroke:#c0392b,color:#7b1f15
-    class X1,X2,X3 refus
+    class X1,X2,X3,X4 refus
 ```
 
 **Comment le lire.** La branche « oui » du premier losange est le cas d'une position insolvable.
 
-On ne demande jamais au liquidateur de payer plus que ce que vaut ce qu'il reçoit.
+On ne demande jamais au liquidateur de payer plus que ce que vaut ce qu'il reçoit. Les deux refus sur les restes empêchent de laisser une dette ou un collatéral que personne ne viendrait chercher.
 
 ## Cycle de vie d'une position d'emprunt
 

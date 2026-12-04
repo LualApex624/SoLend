@@ -47,7 +47,7 @@ flowchart LR
 | `BorrowPosition` | `"borrow"`, collateral_pool, debt_pool, owner | market, collateral_amount, scaled_debt |
 | Demo price | `"price"`, authority, feed_id | `PriceUpdateV2` layout, owned by `demo_oracle` |
 
-`RiskConfig`: ltv_bps, liquidation_threshold_bps, liquidation_bonus_bps, supply_cap, collateral_cap, borrow_cap, min_borrow, max_price_age_secs, max_confidence_bps.
+`RiskConfig`: ltv_bps, liquidation_threshold_bps, liquidation_bonus_bps, supply_cap, collateral_cap, borrow_cap, min_borrow, max_price_age_secs (30 to 300), max_confidence_bps (50 to 500).
 
 `RateModel`: base_rate_bps, slope1_bps, slope2_bps, kink_bps, reserve_factor_bps.
 

@@ -28,8 +28,8 @@ Bornes codées dans le programme, valables pour tous :
 | Baisse du seuil de liquidation | au plus 5 points à la fois, et 1 heure entre deux baisses |
 | Facteur de réserve | au plus 50 % |
 | Modèle de taux | kink entre 1 % et 99 %, base ≤ 100 %, slope1 ≤ 300 %, taux maximal ≤ 1 000 % |
-| Âge maximal d'un prix | 1 à 300 secondes |
-| Intervalle de confiance maximal | au plus 5 % |
+| Âge maximal d'un prix | 30 à 300 secondes ([ADR-0011](0011-minimum-after-change-and-filter-floors.md)) |
+| Intervalle de confiance maximal | 0,5 % à 5 % |
 
 La pause ne bloque jamais le remboursement, les retraits ni la liquidation.
 

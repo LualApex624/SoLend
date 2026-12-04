@@ -15,7 +15,7 @@ Quand `HF < 1`, un tiers peut rembourser la dette et recevoir du collatéral ave
 | `0,95 ≤ HF < 1` | 50 % (close factor) |
 | `HF < 0,95`, ou dette ≤ 2 × `min_borrow` | 100 % |
 
-Après une liquidation partielle, la dette restante vaut zéro ou au moins `min_borrow`.
+Après une liquidation partielle, la dette restante vaut zéro ou au moins `min_borrow`, et le collatéral restant doit permettre d'en rembourser autant. L'[ADR-0011](0011-minimum-after-change-and-filter-floors.md) précise ces deux règles et le cas d'un `min_borrow` relevé après l'emprunt.
 
 Collatéral saisi, au prix central :
 

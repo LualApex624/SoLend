@@ -85,7 +85,7 @@ sequenceDiagram
     P->>S: repay(amount)
     S->>S: accumuler les intérêts
     S->>S: montant = min(amount, dette actuelle)
-    S->>S: refuser si le reste est une poussière
+    S->>S: refuser un reste qui passe sous min_borrow
     S->>S: réduire la dette, augmenter cash
     S->>T: transfer_checked du payeur vers liquidity_vault
     T-->>S: ok
@@ -94,7 +94,7 @@ sequenceDiagram
 
 **Comment le lire.** « Payeur » est souvent l'emprunteur, mais n'importe qui peut rembourser pour lui.
 
-Pas d'oracle, pas de pause : rembourser est toujours possible.
+Pas d'oracle, pas de pause : rembourser est toujours possible. Une dette déjà sous un `min_borrow` relevé peut diminuer librement.
 
 ## Liquidation
 
