@@ -133,3 +133,80 @@ fn a_repayment_too_small_to_seize_anything_is_refused() {
     };
     assert_eq!(quote(&nothing), Err(QuoteError::NothingToLiquidate));
 }
+
+#[test]
+fn bad_debt_cannot_be_kept_alive_by_a_crumb_of_collateral() {
+    // One unit less than what buys everything would leave lamports and 1 678 USDC of debt.
+    let input = LiquidationInput {
+        max_repay: 4_761_904_761,
+        ..walkthrough(50)
+    };
+    assert_eq!(quote(&input), Err(QuoteError::DustCollateralRemaining));
+}
+
+#[test]
+fn the_collateral_left_under_bad_debt_must_still_buy_the_minimum() {
+    // At 50 dollars a SOL, 210 000 019 lamports buy back 10.000001 USDC of debt.
+    let enough = LiquidationInput {
+        max_repay: 4_751_904_761,
+        ..walkthrough(50)
+    };
+    assert_eq!(quote(&enough), quoted(4_751_904_761, 99_789_999_981, 0));
+    let too_little = LiquidationInput {
+        max_repay: 4_751_904_763,
+        ..walkthrough(50)
+    };
+    assert_eq!(quote(&too_little), Err(QuoteError::DustCollateralRemaining));
+}
+
+#[test]
+fn a_raised_minimum_does_not_open_a_debt_to_full_liquidation() {
+    let input = LiquidationInput {
+        min_borrow: u64::MAX,
+        ..walkthrough(78)
+    };
+    assert_eq!(quote(&input), quoted(3_220_403_137, 43_351_580_690, 0));
+}
+
+#[test]
+fn a_debt_below_a_raised_minimum_can_still_be_partly_liquidated() {
+    let input = LiquidationInput {
+        min_borrow: u64::MAX,
+        max_repay: 780 * USDC,
+        ..walkthrough(78)
+    };
+    assert_eq!(quote(&input), quoted(780 * USDC, 10_500_000_000, 0));
+}
+
+#[test]
+fn the_close_factor_still_applies_at_a_health_of_exactly_0_95() {
+    // 100 SOL at 95 dollars, 80% of it, over 8 000 dollars is exactly 0.95.
+    let at = LiquidationInput {
+        debt: 8_000 * USDC,
+        ..walkthrough(95)
+    };
+    assert_eq!(quote(&at).map(|q| q.repay), Ok(4_000 * USDC));
+    let below = LiquidationInput {
+        debt: 8_000 * USDC + 1,
+        ..at
+    };
+    assert_eq!(quote(&below).map(|q| q.repay), Ok(8_000 * USDC + 1));
+}
+
+#[test]
+fn the_close_factor_rounds_down() {
+    let input = LiquidationInput {
+        debt: 8_000 * USDC + 1,
+        ..walkthrough(99)
+    };
+    assert_eq!(quote(&input).map(|q| q.repay), Ok(4_000 * USDC));
+}
+
+#[test]
+fn a_partial_repayment_may_leave_exactly_the_minimum() {
+    let input = LiquidationInput {
+        max_repay: DEBT - 10 * USDC,
+        ..walkthrough(75)
+    };
+    assert_eq!(quote(&input).map(|q| q.repay), Ok(DEBT - 10 * USDC));
+}

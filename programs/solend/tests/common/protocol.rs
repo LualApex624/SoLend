@@ -296,6 +296,34 @@ impl Protocol {
         self.env.send(&[ix], &[signer])
     }
 
+    pub fn update_risk(
+        &mut self,
+        keys: &PoolKeys,
+        risk: RiskConfig,
+        signer: &Keypair,
+    ) -> TransactionResult {
+        let ix = instruction(
+            solend::ID,
+            solend::accounts::UpdateRiskConfig {
+                authority: signer.pubkey(),
+                market: self.market,
+                pool: keys.pool,
+            },
+            solend::instruction::UpdateRiskConfig { risk },
+        );
+        self.env.send(&[ix], &[signer])
+    }
+
+    /// The risk authority changes only the smallest debt of a pool.
+    pub fn set_min_borrow(&mut self, keys: &PoolKeys, min_borrow: u64) {
+        let risk = RiskConfig {
+            min_borrow,
+            ..self.pool(keys).risk
+        };
+        let signer = self.risk.insecure_clone();
+        self.update_risk(keys, risk, &signer).unwrap();
+    }
+
     pub fn collect_reserves(
         &mut self,
         keys: &PoolKeys,

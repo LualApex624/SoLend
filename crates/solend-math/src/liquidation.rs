@@ -37,6 +37,7 @@ pub enum QuoteError {
     PositionHealthy,
     NothingToLiquidate,
     DustDebtRemaining,
+    DustCollateralRemaining,
     Math(MathError),
 }
 
@@ -59,13 +60,16 @@ pub fn quote(input: &LiquidationInput) -> Result<LiquidationQuote, QuoteError> {
         return Err(QuoteError::PositionHealthy);
     };
 
-    let mut repay = input.max_repay.min(allowed_repayment(input, health)?);
+    let minimum = binding_minimum(input);
+    let mut repay = input
+        .max_repay
+        .min(allowed_repayment(input, health, minimum)?);
     let wanted = collateral_for(input, repay)?;
     let seize = match u64::try_from(wanted) {
         Ok(seize) if seize <= input.collateral => seize,
         // Not enough collateral: take it all and pay only what it is worth.
         _ => {
-            repay = repay.min(repayment_for_all_collateral(input)?);
+            repay = repay.min(repayment_for_collateral(input, input.collateral)?);
             input.collateral
         }
     };
@@ -74,22 +78,44 @@ pub fn quote(input: &LiquidationInput) -> Result<LiquidationQuote, QuoteError> {
     }
 
     let remaining = input.debt - repay;
-    let bad_debt = if seize == input.collateral {
-        remaining
-    } else if remaining > 0 && remaining < input.min_borrow {
-        return Err(QuoteError::DustDebtRemaining);
-    } else {
-        0
-    };
+    if seize == input.collateral {
+        return Ok(LiquidationQuote {
+            repay,
+            seize,
+            bad_debt: remaining,
+        });
+    }
+    if remaining > 0 {
+        if remaining < minimum {
+            return Err(QuoteError::DustDebtRemaining);
+        }
+        // A crumb left behind would postpone the write off of a debt it cannot pay.
+        if repayment_for_collateral(input, input.collateral - seize)? < minimum {
+            return Err(QuoteError::DustCollateralRemaining);
+        }
+    }
     Ok(LiquidationQuote {
         repay,
         seize,
-        bad_debt,
+        bad_debt: 0,
     })
 }
 
-fn allowed_repayment(input: &LiquidationInput, health: u128) -> Result<u64, MathError> {
-    let small = input.debt <= input.min_borrow.saturating_mul(2);
+/// The pool minimum binds only a debt that already reaches it, so raising it traps nobody.
+fn binding_minimum(input: &LiquidationInput) -> u64 {
+    if input.debt >= input.min_borrow {
+        input.min_borrow
+    } else {
+        0
+    }
+}
+
+fn allowed_repayment(
+    input: &LiquidationInput,
+    health: u128,
+    minimum: u64,
+) -> Result<u64, MathError> {
+    let small = input.debt <= minimum.saturating_mul(2);
     if small || health < FULL_LIQUIDATION_HEALTH {
         return Ok(input.debt);
     }
@@ -115,11 +141,11 @@ fn collateral_for(input: &LiquidationInput, repay: u64) -> Result<u128, MathErro
     )
 }
 
-/// Debt tokens that buy the whole collateral once the bonus is deducted.
-fn repayment_for_all_collateral(input: &LiquidationInput) -> Result<u64, MathError> {
+/// Debt tokens that buy an amount of collateral once the bonus is deducted.
+fn repayment_for_collateral(input: &LiquidationInput, amount: u64) -> Result<u64, MathError> {
     let collateral = &input.collateral_asset;
     let worth = value(
-        input.collateral,
+        amount,
         collateral.price.mid,
         collateral.decimals,
         Rounding::Up,

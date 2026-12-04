@@ -277,3 +277,17 @@ fn reserves_grow_with_interest_and_go_to_the_admin() {
         .unwrap();
     assert_eq!(market.protocol.env.balance(&treasury), 39_452_054);
 }
+
+#[test]
+fn a_raised_minimum_never_blocks_a_partial_repayment() {
+    let mut market = walkthrough();
+    let bob = market.bob(8_000 * USDC);
+    market.protocol.set_min_borrow(&market.usdc, u64::MAX);
+
+    market.repay(&bob, 1_000 * USDC).unwrap();
+
+    let pool = market.protocol.pool(&market.usdc);
+    assert_eq!(pool.total_borrows().unwrap(), 7_000 * USDC);
+    // New debt still has to reach the new minimum.
+    assert_error(market.borrow(&bob, 1), "BorrowTooSmall");
+}

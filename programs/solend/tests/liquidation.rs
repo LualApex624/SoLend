@@ -219,3 +219,26 @@ fn reserves_absorb_a_loss_before_lenders_do() {
     assert_eq!(pool.reserves_wad, 0);
     assert_eq!(pool.total_assets().unwrap(), 6_761_904_762);
 }
+
+#[test]
+fn bad_debt_cannot_be_kept_alive_by_a_crumb_of_collateral() {
+    let (mut market, bob, liquidator) = after_fall(50);
+
+    // One unit less than the price of everything would leave 19 lamports behind.
+    let result = liquidate(&mut market, &bob, &liquidator, 4_761_904_761, 0);
+
+    assert_error(result, "DustCollateralRemaining");
+}
+
+#[test]
+fn a_raised_minimum_leaves_the_close_factor_in_place() {
+    let (mut market, bob, liquidator) = after_fall(99);
+    market.protocol.set_min_borrow(&market.usdc, u64::MAX);
+
+    liquidate(&mut market, &bob, &liquidator, u64::MAX, 0).unwrap();
+
+    assert_eq!(
+        market.protocol.env.balance(&liquidator.debt_token),
+        6_000 * USDC
+    );
+}
