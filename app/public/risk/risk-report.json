@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-04T06:23:23Z",
+  "dataSource": {
+    "kind": "synthetic",
+    "description": "Invented prices generated with seed 7. They describe no market."
+  },
+  "window": {
+    "start": "2025-12-01",
+    "end": "2026-11-30",
+    "observations": 365
+  },
+  "assets": [
+    {
+      "symbol": "SOL",
+      "annualizedVolatility": 0.786844,
+      "maxDrawdown": 0.892733,
+      "riskScore": 76.2,
+      "riskGrade": "extreme"
+    },
+    {
+      "symbol": "mSOL",
+      "annualizedVolatility": 0.787345,
+      "maxDrawdown": 0.891814,
+      "riskScore": 76.2,
+      "riskGrade": "extreme"
+    },
+    {
+      "symbol": "USDC",
+      "annualizedVolatility": 0.014028,
+      "maxDrawdown": 0.002817,
+      "riskScore": 0.6,
+      "riskGrade": "low"
+    }
+  ],
+  "correlations": {
+    "symbols": [
+      "SOL",
+      "mSOL",
+      "USDC"
+    ],
+    "matrix": [
+      [
+        1.0,
+        0.997712,
+        -0.071255
+      ],
+      [
+        0.997712,
+        1.0,
+        -0.073915
+      ],
+      [
+        -0.071255,
+        -0.073915,
+        1.0
+      ]
+    ]
+  },
+  "stressTests": [
+    {
+      "scenario": "SOL down 10%",
+      "shocks": {
+        "SOL": -0.1
+      },
+      "liquidatablePositions": 0,
+      "debtAtRiskUsd": 0.0,
+      "badDebtUsd": 0.0
+    },
+    {
+      "scenario": "SOL down 20%",
+      "shocks": {
+        "SOL": -0.2
+      },
+      "liquidatablePositions": 1,
+      "debtAtRiskUsd": 1550.0,
+      "badDebtUsd": 0.0
+    },
+    {
+      "scenario": "SOL down 30%",
+      "shocks": {
+        "SOL": -0.3
+      },
+      "liquidatablePositions": 2,
+      "debtAtRiskUsd": 23550.0,
+      "badDebtUsd": 50.0
+    },
+    {
+      "scenario": "SOL down 40%",
+      "shocks": {
+        "SOL": -0.4
+      },
+      "liquidatablePositions": 3,
+      "debtAtRiskUsd": 31550.0,
+      "badDebtUsd": 835.714286
+    },
+    {
+      "scenario": "SOL down 50%",
+      "shocks": {
+        "SOL": -0.5
+      },
+      "liquidatablePositions": 3,
+      "debtAtRiskUsd": 31550.0,
+      "badDebtUsd": 5478.571429
+    },
+    {
+      "scenario": "SOL down 60%",
+      "shocks": {
+        "SOL": -0.6
+      },
+      "liquidatablePositions": 3,
+      "debtAtRiskUsd": 31550.0,
+      "badDebtUsd": 10692.857143
+    },
+    {
+      "scenario": "SOL down 70%",
+      "shocks": {
+        "SOL": -0.7
+      },
+      "liquidatablePositions": 4,
+      "debtAtRiskUsd": 33050.0,
+      "badDebtUsd": 15907.142857
+    },
+    {
+      "scenario": "SOL down 80%",
+      "shocks": {
+        "SOL": -0.8
+      },
+      "liquidatablePositions": 4,
+      "debtAtRiskUsd": 33050.0,
+      "badDebtUsd": 21478.571429
+    },
+    {
+      "scenario": "SOL down 90%",
+      "shocks": {
+        "SOL": -0.9
+      },
+      "liquidatablePositions": 4,
+      "debtAtRiskUsd": 33050.0,
+      "badDebtUsd": 27264.285714
+    },
+    {
+      "scenario": "SOL down 30% with correlated moves",
+      "shocks": {
+        "SOL": -0.3,
+        "mSOL": -0.299504,
+        "USDC": 0.000381
+      },
+      "liquidatablePositions": 3,
+      "debtAtRiskUsd": 32562.405209,
+      "badDebtUsd": 50.590724
+    }
+  ]
+}
