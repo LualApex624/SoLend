@@ -9,7 +9,7 @@ Une position d'emprunt peut accepter plusieurs collatéraux et plusieurs dettes,
 
 ## Décision
 
-Une `BorrowPosition` lie exactement un pool de collatéral et un pool de dette. Sa PDA dérive de `[collateral_pool, debt_pool, owner]`. Les deux pools doivent être différents. Un utilisateur ouvre autant de positions que de paires voulues.
+Une `BorrowPosition` lie exactement un pool de collatéral et un pool de dette. Sa PDA dérive de `["borrow", collateral_pool, debt_pool, owner]`. Les deux pools doivent être différents et appartenir au même `Market`. Un utilisateur ouvre autant de positions que de paires voulues.
 
 Le collatéral est conservé dans un coffre séparé (`collateral_vault`) : il n'est jamais prêté et ne rapporte aucun intérêt.
 

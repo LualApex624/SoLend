@@ -30,6 +30,11 @@ erDiagram
         u128 borrow_index
         u128 total_shares
         u64 total_collateral
+        u8 decimals
+        u8 paused
+        u128 reserves_wad
+        i64 last_accrual_ts
+        i64 last_threshold_decrease_ts
     }
     LENDER_POSITION {
         pubkey address PK "seeds lender, pool, owner"

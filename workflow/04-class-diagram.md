@@ -27,6 +27,10 @@ classDiagram
         +u128 total_shares
         +u64 total_collateral
         +i64 last_accrual_ts
+        +i64 last_threshold_decrease_ts
+        +Pubkey liquidity_vault
+        +Pubkey collateral_vault
+        +bytes32 price_feed_id
         +accrue(now)
         +total_borrows() u64
         +total_assets() u64
@@ -137,6 +141,7 @@ classDiagram
         +str debt_symbol
         +float debt_amount
         +float liquidation_threshold
+        +float liquidation_bonus
         +health_factor(prices) float
     }
     class StressScenario {
@@ -158,6 +163,10 @@ classDiagram
         +validate()
     }
     class RiskReport {
+        +int version
+        +str generated_at
+        +DataSource data_source
+        +Window window
         +list assets
         +dict correlations
         +list stress_tests

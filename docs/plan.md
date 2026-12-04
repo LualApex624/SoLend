@@ -11,8 +11,8 @@ Each step lives on its own branch and merges into `main` once its checks pass.
 | Interest math | `feat/phase-3-interest` | skeleton | Rate and index tests written first, then passing |
 | Lending pool | `feat/phase-4-lending-pool` | interest math | Deposit, withdraw, shares and inflation tests pass |
 | Collateral and oracle | `feat/phase-5-collateral-oracle` | lending pool | Every oracle rejection has a test |
-| Borrowing | `feat/phase-6-borrowing` | collateral and oracle | Borrow, repay, close and the numeric scenario pass |
-| Liquidation | `feat/phase-7-liquidation` | borrowing | Close factor, bonus and bad debt tests pass |
+| Borrowing | `feat/phase-6-borrowing` | collateral and oracle | Borrow, repay and close tests pass |
+| Liquidation | `feat/phase-7-liquidation` | borrowing | Close factor, bonus, bad debt and numeric scenario tests pass |
 | Risk engine | `feat/phase-8-risk-engine` | interest math | `ruff` and `pytest` pass, outputs match the schemas |
 | Web app | `feat/phase-8b-web-app` | liquidation, risk engine | Lint, types, tests, build and a browser audit |
 | Security review | `chore/phase-9-security` | all code | Findings fixed or documented |

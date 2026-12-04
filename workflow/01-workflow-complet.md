@@ -1,6 +1,6 @@
 # Le workflow complet, avec un scénario chiffré
 
-Tous les montants ci-dessous sont calculés avec les règles exactes du protocole (entiers et arrondis compris). Le code doit retrouver ces nombres : un test de bout en bout les vérifie.
+Tous les montants ci-dessous sont calculés avec les règles exactes du protocole (entiers et arrondis compris). Le code doit retrouver ces nombres : le test de bout en bout `scenario` (phase 7) les vérifie.
 
 ## Vue d'ensemble
 
@@ -44,6 +44,8 @@ Les tokens « SOL » et « USDC » du scénario sont des tokens de test SPL.
 | slope1 et slope2 | sans objet | 10 % et 100 % |
 | Facteur de réserve | sans objet | 10 % |
 | Emprunt minimal | sans objet | 10 USDC |
+
+Tous les pools ont un âge de prix maximal de 60 s, une confiance maximale de 2 % et des plafonds assez hauts pour ne pas intervenir. Le pool SOL reçoit le même modèle de taux que le pool USDC, sans effet puisque personne n'y emprunte.
 
 ## 1. Initialisation
 
@@ -152,7 +154,7 @@ Le moteur Python signale que SOL est devenu plus volatil. Il propose un LTV de 6
 
 La baisse du seuil est de 3 points, sous la limite de 5 points. Une nouvelle baisse demanderait d'attendre une heure.
 
-Effet immédiat sur Bob : son HF passe d'environ 1,098 à environ 1,056. Il ne peut plus emprunter, car sa dette dépasse la nouvelle limite d'environ 2 957 USDC.
+Effet immédiat sur Bob : son HF passe d'environ 1,098 à environ 1,056. Sa dette dépassait déjà sa limite d'emprunt (environ 3 087 USDC à 70 %, avec SOL à 78 ± 0,078 et USDC à 1,000 ± 0,001) ; elle s'en éloigne encore avec la nouvelle limite d'environ 2 954 USDC.
 
 ## 10. Remboursement total et clôture (jour 240)
 
@@ -162,7 +164,7 @@ Les intérêts ajoutent 14,322816 USDC. Bob appelle `repay` avec le montant « t
 
 Diana appelle `collect_reserves` et encaisse 45,512908 USDC.
 
-Alice retire toutes ses parts : 9 409,616180 USDC. Avec les 1 000 déjà retirés, elle a reçu 10 409,616180 USDC pour 10 000 déposés, soit un gain de 409,616180 USDC. Il reste moins de deux unités de base dans le pool, à cause des arrondis en faveur du protocole.
+Alice retire toutes ses parts : 9 409,616180 USDC. Avec les 1 000 déjà retirés, elle a reçu 10 409,616180 USDC pour 10 000 déposés, soit un gain de 409,616180 USDC. Il reste 2 unités de base dans le pool (dont une fraction de réserves), à cause des arrondis en faveur du protocole.
 
 ## Variante : et si SOL tombait à 50 $ au jour 210 ?
 

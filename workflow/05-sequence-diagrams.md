@@ -58,10 +58,10 @@ sequenceDiagram
     participant T as Token Program
     U->>S: borrow(amount)
     S->>S: accumuler les intérêts du pool de dette
+    S->>S: vérifier liquidités, borrow_cap, min_borrow
     S->>O: lire prix collatéral et prix dette
     O-->>S: prix, confiance, date de publication
     S->>S: vérifier propriétaire, flux, fraîcheur, confiance
-    S->>S: vérifier liquidités, borrow_cap, min_borrow
     S->>S: dette sous collatéral au LTV (prix prudents)
     S->>S: enregistrer la dette normalisée (arrondi vers le haut)
     S->>T: transfer_checked du coffre vers l'emprunteur

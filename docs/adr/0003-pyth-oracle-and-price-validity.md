@@ -17,7 +17,7 @@ Le programme lit le format Pyth `PriceUpdateV2` et refuse le prix si une seule r
 | Identifiant du flux | égal à `pool.price_feed_id` |
 | Niveau de vérification | `Full` |
 | Fraîcheur | `now − publish_time ≤ max_price_age_secs` (réglable de 1 à 300 s, 60 par défaut) |
-| Prix | strictement positif |
+| Prix | strictement positif, exposant entre −18 et 12 |
 | Incertitude | `confidence / price ≤ max_confidence_bps` (2 % par défaut, 5 % au plus) |
 
 Le pool peut aussi fixer l'adresse exacte du compte de prix (`price_account`). Cette fixation est **obligatoire** quand `oracle_program` n'est pas un récepteur Pyth officiel.

@@ -77,7 +77,7 @@ Chaque acteur a un petit nombre d'actions, ce qui limite les chemins à sécuris
 ### UC5 : déposer
 * **Préconditions** : position de prêteur ouverte, solde suffisant, pool non en pause de dépôt.
 * **Scénario nominal** : accumulation, calcul des parts, transfert vers le coffre de liquidités.
-* **Erreurs** : `ZeroAmount`, `DepositPaused`, `SupplyCapExceeded`, `SlippageExceeded`.
+* **Erreurs** : `ZeroAmount`, `ZeroShares`, `DepositPaused`, `SupplyCapExceeded`, `SlippageExceeded`.
 
 ### UC6 : retirer
 * **Préconditions** : détenir les parts demandées.
@@ -104,7 +104,7 @@ Erreurs de prix communes : `InvalidOracleAccount`, `PriceFeedMismatch`, `PriceNo
 ### UC10 : liquider
 * **Préconditions** : `HF < 1`, prix valides.
 * **Scénario nominal** : accumulation, calcul du devis, paiement de la dette, transfert du collatéral, effacement éventuel d'une créance irrécouvrable.
-* **Erreurs** : `PositionHealthy`, `ZeroAmount`, `SlippageExceeded`, `DustDebtRemaining`, `NothingToLiquidate`, erreurs de prix.
+* **Erreurs** : `PositionHealthy`, `NoDebt`, `ZeroAmount`, `SlippageExceeded`, `DustDebtRemaining`, `NothingToLiquidate`, erreurs de prix.
 
 ### UC11 : analyser le risque
 * **Préconditions** : historique de prix, instantané de positions.
