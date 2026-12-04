@@ -57,6 +57,21 @@ pub fn value(amount: u64, price: u128, decimals: u8, rounding: Rounding) -> Resu
     )
 }
 
+/// Base units worth a dollar value at a given price, the inverse of `value`.
+pub(crate) fn amount_worth(
+    dollars: u128,
+    price: u128,
+    decimals: u8,
+    rounding: Rounding,
+) -> Result<u128> {
+    saturating(mul_div(
+        dollars,
+        ten_to(u32::from(decimals))?,
+        price,
+        rounding,
+    ))
+}
+
 /// Largest debt, in base units, that the collateral backs at this LTV.
 /// Both prices are taken at the end of their range that disfavours the borrower.
 pub fn borrow_limit(
@@ -72,12 +87,12 @@ pub fn borrow_limit(
         Rounding::Down,
     )?;
     let max_debt_value = mul_div(worth, u128::from(ltv_bps), BPS, Rounding::Down)?;
-    let limit = saturating(mul_div(
+    let limit = amount_worth(
         max_debt_value,
-        ten_to(u32::from(debt_asset.decimals))?,
         debt_asset.price.upper()?,
+        debt_asset.decimals,
         Rounding::Down,
-    ))?;
+    )?;
     Ok(u64::try_from(limit).unwrap_or(u64::MAX))
 }
 
