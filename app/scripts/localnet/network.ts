@@ -13,17 +13,7 @@ import {
   lamports,
   type Address,
   type Instruction,
-  type TransactionSigner,
 } from "@solana/kit";
-import { getCreateAccountInstruction } from "@solana-program/system";
-import {
-  findAssociatedTokenPda,
-  getCreateAssociatedTokenIdempotentInstructionAsync,
-  getInitializeMint2Instruction,
-  getMintSize,
-  getMintToInstruction,
-  TOKEN_PROGRAM_ADDRESS,
-} from "@solana-program/token";
 
 import {
   borrowInstructions,
@@ -34,39 +24,11 @@ import { fetchMarket } from "../../src/chain/market.ts";
 import { fetchHoldings } from "../../src/chain/positions.ts";
 import { send } from "../../src/chain/send.ts";
 import type { Deployment } from "../../src/config/deployment.ts";
-import {
-  DEMO_ORACLE_PROGRAM_ADDRESS,
-  findPricePda,
-  getCreatePriceInstructionAsync,
-  getSetPriceInstructionAsync,
-} from "../../src/generated/demo-oracle/index.ts";
-import {
-  findMarketPda,
-  findPoolPda,
-  getInitializeMarketInstructionAsync,
-  getInitializePoolInstructionAsync,
-  SOLEND_PROGRAM_ADDRESS,
-} from "../../src/generated/solend/index.ts";
+import { DEMO_ORACLE_PROGRAM_ADDRESS } from "../../src/generated/demo-oracle/index.ts";
+import { SOLEND_PROGRAM_ADDRESS } from "../../src/generated/solend/index.ts";
+import { ASSETS, planMarket, priceStep, tokenStep, type AssetSymbol } from "../ops/market.ts";
 
 const repository = fileURLToPath(new URL("../../..", import.meta.url));
-const MARKET_ID = 0;
-const PRICE_EXPONENT = -8;
-
-const rateModel = {
-  baseRateBps: 200,
-  slope1Bps: 1_000,
-  slope2Bps: 10_000,
-  kinkBps: 8_000,
-  reserveFactorBps: 1_000,
-};
-
-const ASSETS = [
-  { symbol: "tSOL", riskSymbol: "SOL", name: "Test SOL", decimals: 9, usd: 150, ltv: 7_000, threshold: 8_000, bonus: 500, faucet: 200n },
-  { symbol: "tmSOL", riskSymbol: "mSOL", name: "Test staked SOL", decimals: 9, usd: 165, ltv: 6_500, threshold: 7_500, bonus: 700, faucet: 100n },
-  { symbol: "tUSDC", riskSymbol: "USDC", name: "Test dollar", decimals: 6, usd: 1, ltv: 0, threshold: 0, bonus: 0, faucet: 20_000n },
-] as const;
-
-type Symbol = (typeof ASSETS)[number]["symbol"];
 
 export interface LocalnetOptions {
   rpcPort?: number;
@@ -91,116 +53,34 @@ export async function startLocalnet(options: LocalnetOptions = {}) {
   const giveSol = (to: Address, sol: bigint) =>
     airdrop({ recipientAddress: to, lamports: lamports(sol * 1_000_000_000n), commitment: "confirmed" });
 
-  const [market] = await findMarketPda({ creator: admin.address, marketId: MARKET_ID });
-  const mints = {} as Record<Symbol, TransactionSigner>;
+  const plan = await planMarket({ rpc, admin, marketId: 0 });
   const deployment: Deployment = {
     cluster: "localnet",
     rpcUrl,
     rpcSubscriptionsUrl,
     faucetUrl: options.faucetUrl,
-    market,
-    pools: [],
+    market: plan.market,
+    pools: plan.pools,
   };
-  const feeds = new Map<Symbol, { feedId: Uint8Array; usd: number }>();
-  const submit = (signer: TransactionSigner, instructions: Instruction[]) =>
+  const prices = new Map<string, number>(ASSETS.map((asset) => [asset.symbol, asset.usd]));
+  const submit = (signer: typeof admin, instructions: Instruction[]) =>
     send({ deployment, signer, instructions, version: 1 });
 
   async function seed() {
     await giveSol(admin.address, 500n);
-    await submit(admin, [
-      await getInitializeMarketInstructionAsync({
-        creator: admin,
-        marketId: MARKET_ID,
-        riskAuthority: admin.address,
-        oracleProgram: DEMO_ORACLE_PROGRAM_ADDRESS,
-      }),
-    ]);
-    for (const [index, asset] of ASSETS.entries()) {
-      const mint = await createMint(asset.decimals);
-      mints[asset.symbol] = mint;
-      const feedId = new Uint8Array(32).fill(index + 1);
-      feeds.set(asset.symbol, { feedId, usd: asset.usd });
-      const [priceAccount] = await findPricePda({ authority: admin.address, feedId });
-      await submit(admin, [
-        await getCreatePriceInstructionAsync({ authority: admin, feedId, ...quote(asset.usd) }),
-      ]);
-      const unit = 10n ** BigInt(asset.decimals);
-      await submit(admin, [
-        await getInitializePoolInstructionAsync({
-          admin,
-          market,
-          mint: mint.address,
-          priceFeedId: feedId,
-          priceAccount,
-          risk: {
-            ltvBps: asset.ltv,
-            liquidationThresholdBps: asset.threshold,
-            liquidationBonusBps: asset.bonus,
-            supplyCap: 1_000_000n * unit,
-            collateralCap: asset.threshold > 0 ? 100_000n * unit : 0n,
-            borrowCap: 800_000n * unit,
-            minBorrow: asset.symbol === "tUSDC" ? 10n * unit : unit / 10n,
-            maxPriceAgeSecs: 300,
-            maxConfidenceBps: 200,
-          },
-          rateModel,
-        }),
-      ]);
-      const [pool] = await findPoolPda({ market, mint: mint.address });
-      deployment.pools.push({
-        symbol: asset.symbol,
-        riskSymbol: asset.riskSymbol,
-        name: asset.name,
-        pool,
-        priceAccount,
-      });
-    }
+    for (const step of plan.steps) await submit(admin, step.instructions);
     await seedPositions();
-  }
-
-  async function createMint(decimals: number): Promise<TransactionSigner> {
-    const mint = await generateKeyPairSigner();
-    const space = BigInt(getMintSize());
-    const rent = await rpc.getMinimumBalanceForRentExemption(space).send();
-    await submit(admin, [
-      getCreateAccountInstruction({
-        payer: admin,
-        newAccount: mint,
-        lamports: rent,
-        space,
-        programAddress: TOKEN_PROGRAM_ADDRESS,
-      }),
-      getInitializeMint2Instruction({
-        mint: mint.address,
-        decimals,
-        mintAuthority: admin.address,
-      }),
-    ]);
-    return mint;
   }
 
   /** Test SOL for fees and a supply of every demo token. */
   async function fund(owner: Address) {
     await giveSol(owner, 5n);
-    const instructions: Instruction[] = [];
-    for (const asset of ASSETS) {
-      const mint = mints[asset.symbol].address;
-      const [token] = await findAssociatedTokenPda({ owner, mint, tokenProgram: TOKEN_PROGRAM_ADDRESS });
-      instructions.push(
-        await getCreateAssociatedTokenIdempotentInstructionAsync({ payer: admin, owner, mint }),
-        getMintToInstruction({
-          mint,
-          token,
-          mintAuthority: admin,
-          amount: asset.faucet * 10n ** BigInt(asset.decimals),
-        }),
-      );
-    }
-    await submit(admin, instructions);
+    const step = await tokenStep(admin, await fetchMarket(rpc, deployment), owner);
+    await submit(admin, step.instructions);
   }
 
   async function seedPositions() {
-    const lend = async (symbol: Symbol, amount: bigint) => {
+    const lend = async (symbol: AssetSymbol, amount: bigint) => {
       const lender = await newUser();
       const snapshot = await fetchMarket(rpc, deployment);
       const pool = poolOf(snapshot, symbol);
@@ -211,7 +91,7 @@ export async function startLocalnet(options: LocalnetOptions = {}) {
         await depositInstructions({ owner: lender, pool, holding, amount, minSharesOut: 0n }),
       );
     };
-    const borrow = async (collateralSymbol: Symbol, collateralAmount: bigint, owed: bigint) => {
+    const borrow = async (collateralSymbol: AssetSymbol, collateralAmount: bigint, owed: bigint) => {
       const borrower = await newUser();
       let snapshot = await fetchMarket(rpc, deployment);
       const read = async () => {
@@ -247,24 +127,14 @@ export async function startLocalnet(options: LocalnetOptions = {}) {
   }
 
   async function publishPrices() {
-    const instructions = await Promise.all(
-      ASSETS.map((asset) => {
-        const feed = feeds.get(asset.symbol)!;
-        return getSetPriceInstructionAsync({
-          authority: admin,
-          feedId: feed.feedId,
-          ...quote(feed.usd),
-        });
-      }),
-    );
-    await submit(admin, instructions);
+    const step = await priceStep(admin, await fetchMarket(rpc, deployment), prices);
+    await submit(admin, step.instructions);
   }
 
   async function setPrice(symbol: string, usd: number) {
-    const feed = feeds.get(symbol as Symbol);
-    if (!feed) throw new Error(`Unknown asset ${symbol}.`);
+    if (!prices.has(symbol)) throw new Error(`Unknown asset ${symbol}.`);
     if (!Number.isFinite(usd) || usd <= 0 || usd > 1_000_000) throw new Error("Invalid price.");
-    feed.usd = usd;
+    prices.set(symbol, usd);
     await publishPrices();
   }
 
@@ -287,13 +157,6 @@ export async function startLocalnet(options: LocalnetOptions = {}) {
 }
 
 export type Localnet = Awaited<ReturnType<typeof startLocalnet>>;
-
-/** Price and confidence as the oracle stores them, with 0.1% of uncertainty. */
-function quote(usd: number) {
-  const price = BigInt(Math.round(usd * 1e8));
-  // The two builders name the price argument differently from the price account.
-  return { priceArg: price, confidence: price / 1000n, exponent: PRICE_EXPONENT };
-}
 
 function poolOf(snapshot: Awaited<ReturnType<typeof fetchMarket>>, symbol: string) {
   return snapshot.pools.find((pool) => pool.config.symbol === symbol)!;

@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "localnet": "node scripts/localnet/main.ts",
+    "ops": "node scripts/ops/main.ts",
     "generate": "node scripts/generate-clients.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
