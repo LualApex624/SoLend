@@ -5,6 +5,7 @@ pub mod debt;
 pub mod fixed;
 pub mod interest;
 pub mod rate;
+pub mod shares;
 
 /// One, in the 18 decimal fixed point scale.
 pub const WAD: u128 = 1_000_000_000_000_000_000;

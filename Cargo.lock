@@ -4647,6 +4647,7 @@ dependencies = [
  "demo-oracle",
  "litesvm",
  "pyth-solana-receiver-sdk",
+ "solana-account",
  "solana-keypair",
  "solana-message",
  "solana-signer",
