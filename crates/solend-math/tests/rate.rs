@@ -59,3 +59,16 @@ fn supply_rate_shares_borrow_interest_after_reserves() {
         Ok(72 * PERCENT / 10)
     );
 }
+
+#[test]
+fn both_slopes_round_the_borrow_rate_up() {
+    assert_eq!(curve().borrow_rate(1), Ok(2 * PERCENT + 1));
+    let gentle = RateCurve::from_bps(200, 1_000, 1_000, 8_000);
+    assert_eq!(gentle.borrow_rate(80 * PERCENT + 1), Ok(10 * PERCENT + 1));
+}
+
+#[test]
+fn the_supply_rate_rounds_down_at_each_step() {
+    assert_eq!(supply_rate(3, WAD / 2, 0), Ok(1));
+    assert_eq!(supply_rate(3, WAD, 1_000), Ok(2));
+}

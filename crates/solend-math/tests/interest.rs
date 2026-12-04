@@ -97,3 +97,26 @@ fn overpaying_only_takes_the_debt_and_clears_it() {
     assert_eq!(paid.amount, 8_394_520_548);
     assert_eq!(paid.scaled_reduction, scaled);
 }
+
+#[test]
+fn growth_applies_to_the_current_index() {
+    let after = accrue(120 * PERCENT, 0, 0, 10 * PERCENT, 0, 365 * DAY).unwrap();
+    assert_eq!(after.borrow_index, 132 * PERCENT);
+}
+
+#[test]
+fn interest_and_the_reserve_share_round_up() {
+    let year = 365 * DAY;
+    let all_to_reserves = accrue(WAD, 1, 0, 10 * PERCENT, 10_000, year).unwrap();
+    assert_eq!(all_to_reserves.reserves_wad, 1);
+    let a_tenth = accrue(WAD, 10, 0, 10 * PERCENT, 1_000, year).unwrap();
+    assert_eq!(a_tenth.reserves_wad, 1);
+}
+
+#[test]
+fn a_partial_repayment_clears_debt_rounded_down() {
+    let index = 1_049_315_068_493_150_685;
+    let scaled = scaled_debt(8_000 * USDC, WAD).unwrap();
+    let paid = repayment(scaled, 2_000 * USDC, index).unwrap();
+    assert_eq!(paid.scaled_reduction, 1_906_005_221_932_114_882_382_114_541);
+}

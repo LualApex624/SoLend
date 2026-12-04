@@ -7,7 +7,7 @@ Priorités : **P1** indispensable, **P2** importante, **P3** confort.
 ### US-01 : créer un marché (P1)
 En tant qu'administrateur, je veux créer un marché pour regrouper des pools sous mes règles.
 * **Given** un portefeuille avec assez de SOL
-* **When** j'appelle `initialize_market` avec un responsable du risque et un programme d'oracle
+* **When** j'appelle `initialize_market` avec un responsable du risque et un programme d'oracle non nul
 * **Then** le marché existe, je suis `admin`, le programme d'oracle ne pourra plus changer
 
 ### US-02 : ajouter un pool (P1)

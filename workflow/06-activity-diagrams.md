@@ -38,7 +38,9 @@ flowchart TD
     B -->|non| X1["InvalidOracleAccount"]
     B -->|oui| C{adresse fixée et différente ?}
     C -->|oui| X1
-    C -->|non| D{vérification complète ?}
+    C -->|non| J{données au format PriceUpdateV2 ?}
+    J -->|non| X1
+    J -->|oui| D{vérification complète ?}
     D -->|non| X2["PriceNotVerified"]
     D -->|oui| E{bon identifiant de flux ?}
     E -->|non| X3["PriceFeedMismatch"]

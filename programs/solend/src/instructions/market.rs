@@ -28,6 +28,10 @@ pub fn initialize_market(
     risk_authority: Pubkey,
     oracle_program: Pubkey,
 ) -> Result<()> {
+    require!(
+        oracle_program != Pubkey::default(),
+        SolendError::InvalidOracleProgram
+    );
     ctx.accounts.market.set_inner(Market {
         creator: ctx.accounts.creator.key(),
         market_id,

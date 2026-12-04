@@ -4,7 +4,9 @@ use solend_math::WAD;
 
 use crate::{
     errors::SolendError,
-    events::{PauseUpdated, PoolInitialized, RateModelUpdated, ReservesCollected},
+    events::{
+        PauseUpdated, PoolInitialized, RateModelUpdated, ReservesCollected, RiskConfigUpdated,
+    },
     state::*,
     token::transfer_out,
 };
@@ -112,6 +114,30 @@ pub fn update_rate_model(ctx: Context<UpdateRateModel>, rate_model: RateModel) -
     pool.accrue(Clock::get()?.unix_timestamp)?;
     pool.rate_model = rate_model;
     emit!(RateModelUpdated { pool: pool.key() });
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct UpdateRiskConfig<'info> {
+    pub authority: Signer<'info>,
+    #[account(
+        constraint = market.is_admin_or_risk(&authority.key()) @ SolendError::Unauthorized
+    )]
+    pub market: Account<'info, Market>,
+    #[account(mut, has_one = market)]
+    pub pool: Box<Account<'info, Pool>>,
+}
+
+pub fn update_risk_config(ctx: Context<UpdateRiskConfig>, risk: RiskConfig) -> Result<()> {
+    ctx.accounts
+        .pool
+        .update_risk(risk, Clock::get()?.unix_timestamp)?;
+    emit!(RiskConfigUpdated {
+        pool: ctx.accounts.pool.key(),
+        ltv_bps: risk.ltv_bps,
+        liquidation_threshold_bps: risk.liquidation_threshold_bps,
+        liquidation_bonus_bps: risk.liquidation_bonus_bps,
+    });
     Ok(())
 }
 

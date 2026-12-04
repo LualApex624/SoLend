@@ -3,6 +3,7 @@
 
 pub mod debt;
 pub mod fixed;
+pub mod health;
 pub mod interest;
 pub mod rate;
 pub mod shares;

@@ -1,0 +1,4 @@
+# Separate workspace: exercises never break the application build.
+[workspace]
+members = ["ex*"]
+resolver = "2"

@@ -51,6 +51,30 @@ fn creator_becomes_admin_of_a_new_market() {
 }
 
 #[test]
+fn a_market_needs_an_oracle_program() {
+    let mut protocol = Protocol::new();
+    let creator = protocol.env.funded_keypair();
+    let ix = instruction(
+        solend::ID,
+        solend::accounts::InitializeMarket {
+            creator: creator.pubkey(),
+            market: common::market_address(&creator.pubkey(), 0),
+            system_program: anchor_lang::system_program::ID,
+        },
+        solend::instruction::InitializeMarket {
+            market_id: 0,
+            risk_authority: creator.pubkey(),
+            oracle_program: Pubkey::default(),
+        },
+    );
+
+    assert_error(
+        protocol.env.send(&[ix], &[&creator]),
+        "InvalidOracleProgram",
+    );
+}
+
+#[test]
 fn admin_rights_move_only_after_acceptance() {
     let mut protocol = Protocol::new();
     let old = protocol.admin.insecure_clone();

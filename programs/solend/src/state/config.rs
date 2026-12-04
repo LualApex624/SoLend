@@ -3,7 +3,7 @@
 use anchor_lang::prelude::*;
 use solend_math::{rate::RateCurve, BPS};
 
-use crate::errors::SolendError;
+use crate::{errors::SolendError, state::Pool};
 
 pub const MAX_LTV_BPS: u16 = 9_000;
 pub const MAX_LIQUIDATION_THRESHOLD_BPS: u16 = 9_500;
@@ -17,6 +17,8 @@ pub const MAX_SLOPE1_BPS: u32 = 30_000;
 /// Highest borrow rate a model may reach at full utilization: 1000% a year.
 pub const MAX_BORROW_RATE_BPS: u128 = 100_000;
 pub const MAX_RESERVE_FACTOR_BPS: u16 = 5_000;
+pub const MAX_THRESHOLD_DECREASE_BPS: u16 = 500;
+pub const THRESHOLD_COOLDOWN_SECS: i64 = 3_600;
 
 #[derive(AnchorSerialize, AnchorDeserialize, InitSpace, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RiskConfig {
@@ -32,6 +34,10 @@ pub struct RiskConfig {
 }
 
 impl RiskConfig {
+    pub fn is_collateral(&self) -> bool {
+        self.liquidation_threshold_bps > 0
+    }
+
     pub fn validate(&self) -> Result<()> {
         let ltv = self.ltv_bps;
         let threshold = self.liquidation_threshold_bps;
@@ -51,6 +57,31 @@ impl RiskConfig {
                 && (1..=MAX_CONFIDENCE_BPS).contains(&self.max_confidence_bps),
             SolendError::InvalidRiskConfig
         );
+        Ok(())
+    }
+}
+
+impl Pool {
+    /// Replaces the risk parameters. Lowering the threshold is throttled because it
+    /// can turn healthy positions into liquidatable ones.
+    pub fn update_risk(&mut self, next: RiskConfig, now: i64) -> Result<()> {
+        next.validate()?;
+        let decrease = self
+            .risk
+            .liquidation_threshold_bps
+            .saturating_sub(next.liquidation_threshold_bps);
+        if decrease > 0 {
+            require!(
+                decrease <= MAX_THRESHOLD_DECREASE_BPS,
+                SolendError::ThresholdDecreaseTooLarge
+            );
+            require!(
+                now.saturating_sub(self.last_threshold_decrease_ts) >= THRESHOLD_COOLDOWN_SECS,
+                SolendError::ThresholdCooldownActive
+            );
+            self.last_threshold_decrease_ts = now;
+        }
+        self.risk = next;
         Ok(())
     }
 }
