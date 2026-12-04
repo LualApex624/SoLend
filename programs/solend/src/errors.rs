@@ -65,6 +65,16 @@ pub enum SolendError {
     InvalidPrice,
     #[msg("The price is too uncertain")]
     ConfidenceTooWide,
+    #[msg("Borrowing is paused for this pool")]
+    BorrowPaused,
+    #[msg("The pool borrow cap would be exceeded")]
+    BorrowCapExceeded,
+    #[msg("The debt would be below the pool minimum")]
+    BorrowTooSmall,
+    #[msg("The position has no debt")]
+    NoDebt,
+    #[msg("The remaining debt would be below the pool minimum")]
+    DustDebtRemaining,
     #[msg("A liquidation threshold can only drop by 5 points at a time")]
     ThresholdDecreaseTooLarge,
     #[msg("The liquidation threshold was lowered less than an hour ago")]

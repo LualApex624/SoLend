@@ -219,10 +219,9 @@ fn only_an_empty_position_can_be_closed() {
 #[test]
 fn a_position_with_debt_cannot_be_closed() {
     let mut market = walkthrough();
-    let carol = market.protocol.borrower(&market.sol, &market.usdc, 0);
-    market.protocol.force_debt(&market.usdc, &carol, 10 * USDC);
+    let bob = market.bob(10 * USDC);
 
-    let result = market.protocol.close_borrow_position(&carol);
+    let result = market.protocol.close_borrow_position(&bob);
 
     assert_error(result, "PositionNotEmpty");
 }

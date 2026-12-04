@@ -2,6 +2,7 @@ mod borrow;
 mod collateral;
 mod config;
 mod lender;
+mod loan;
 mod market;
 mod pool;
 
