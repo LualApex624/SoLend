@@ -578,6 +578,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "ex09-scaled-debt"
+version = "0.1.0"
+dependencies = [
+ "solend-math",
+]
+
+[[package]]
+name = "ex10-repayment-rules"
+version = "0.1.0"
+dependencies = [
+ "solend-math",
+]
+
+[[package]]
+name = "ex11-liquidation-quote"
+version = "0.1.0"
+dependencies = [
+ "solend-math",
+]
+
+[[package]]
 name = "feature-probe"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

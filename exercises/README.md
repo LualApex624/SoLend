@@ -12,8 +12,11 @@ Réécris toi même quelques points clés du protocole, avec des tests pour te c
 | [06](ex06-account-constraint/README.md) | 4 | Écrire une contrainte de compte Anchor | Moyenne | 30 min | [ ] |
 | [07](ex07-max-borrow/README.md) | 5 | Montant maximal empruntable | Moyenne | 35 min | [ ] |
 | [08](ex08-health-factor/README.md) | 5 | Health Factor | Moyenne | 30 min | [ ] |
+| [09](ex09-scaled-debt/README.md) | 6 | La dette normalisée | Facile à moyenne | 25 min | [ ] |
+| [10](ex10-repayment-rules/README.md) | 6 | Les règles du remboursement | Moyenne | 35 min | [ ] |
+| [11](ex11-liquidation-quote/README.md) | 7 | Le calcul d'une liquidation | Difficile | 45 min | [ ] |
 
-Guides associés : [phase 2](../docs/guides/02-squelette.md), [phase 3](../docs/guides/03-taux-d-interet.md), [phase 4](../docs/guides/04-pool-de-pret.md) et [phase 5](../docs/guides/05-collateral-et-oracle.md). Pour travailler sans modèle sous les yeux, fais l'exercice avant de lire les passages de code que le guide commente.
+Guides associés : [phase 2](../docs/guides/02-squelette.md), [phase 3](../docs/guides/03-taux-d-interet.md), [phase 4](../docs/guides/04-pool-de-pret.md), [phase 5](../docs/guides/05-collateral-et-oracle.md), [phase 6](../docs/guides/06-emprunt.md) et [phase 7](../docs/guides/07-liquidation.md). Pour travailler sans modèle sous les yeux, fais l'exercice avant de lire les passages de code que le guide commente.
 
 ## Mode d'emploi
 
@@ -38,7 +41,7 @@ Il est normal que les tests échouent tant que `todo!()` est en place.
 
 `RUSTUP_TOOLCHAIN=stable` utilise la version stable de Rust déjà installée au lieu de celle fixée par `rust-toolchain.toml`.
 
-Ce dossier forme un espace de travail Cargo séparé : ton code n'entre jamais dans la compilation de l'application. Les exercices 02 à 05, 07 et 08 utilisent `crates/solend-math` pour quelques outils. Chaque énoncé dit ce qu'il est interdit d'appeler.
+Ce dossier forme un espace de travail Cargo séparé : ton code n'entre jamais dans la compilation de l'application. Les exercices 02 à 05 et 07 à 11 utilisent `crates/solend-math` pour quelques outils. Chaque énoncé dit ce qu'il est interdit d'appeler.
 
 ## Correction (sur demande)
 
