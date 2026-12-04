@@ -1,0 +1,151 @@
+# Diagrammes de séquence
+
+Dans chaque diagramme, le temps descend. Une flèche pleine est un appel, une flèche pointillée une réponse. « Token Program » est le programme SPL Token.
+
+## Dépôt
+
+```mermaid
+sequenceDiagram
+    actor U as Prêteur
+    participant S as Programme solend
+    participant T as Token Program
+    U->>S: deposit(amount, min_shares_out)
+    S->>S: vérifier signataire, PDA, mint, pause
+    S->>S: accumuler les intérêts
+    S->>S: calculer les parts (arrondi vers le bas)
+    S->>S: vérifier supply_cap et min_shares_out
+    S->>T: transfer_checked du prêteur vers liquidity_vault
+    T-->>S: ok
+    S->>S: cash et parts augmentés
+    S-->>U: événement Deposited
+```
+
+**Comment le lire.** Les flèches d'une colonne vers elle-même sont des vérifications internes.
+
+Aucun oracle : déposer ne dépend d'aucun prix.
+
+## Retrait
+
+```mermaid
+sequenceDiagram
+    actor U as Prêteur
+    participant S as Programme solend
+    participant T as Token Program
+    U->>S: withdraw(shares, min_amount_out)
+    S->>S: accumuler les intérêts
+    S->>S: valeur des parts (arrondi vers le bas)
+    alt liquidités insuffisantes
+        S-->>U: erreur InsufficientLiquidity
+    else liquidités suffisantes
+        S->>S: brûler les parts, réduire cash
+        S->>T: transfer_checked signé par la PDA du pool
+        T-->>U: tokens reçus
+        S-->>U: événement Withdrawn
+    end
+```
+
+**Comment le lire.** Le bloc `alt` montre deux issues possibles.
+
+Le pool signe lui-même le transfert grâce à sa PDA : aucune clé privée ne contrôle le coffre.
+
+## Emprunt
+
+```mermaid
+sequenceDiagram
+    actor U as Emprunteur
+    participant S as Programme solend
+    participant O as Comptes de prix
+    participant T as Token Program
+    U->>S: borrow(amount)
+    S->>S: accumuler les intérêts du pool de dette
+    S->>O: lire prix collatéral et prix dette
+    O-->>S: prix, confiance, date de publication
+    S->>S: vérifier propriétaire, flux, fraîcheur, confiance
+    S->>S: vérifier liquidités, borrow_cap, min_borrow
+    S->>S: dette sous collatéral au LTV (prix prudents)
+    S->>S: enregistrer la dette normalisée (arrondi vers le haut)
+    S->>T: transfer_checked du coffre vers l'emprunteur
+    T-->>U: tokens reçus
+    S-->>U: événement Borrowed
+```
+
+**Comment le lire.** « Comptes de prix » ne répond pas comme un service : le programme lit ses données dans la même transaction.
+
+Toutes les vérifications précèdent le transfert. Si une seule échoue, rien n'est modifié.
+
+## Remboursement
+
+```mermaid
+sequenceDiagram
+    actor P as Payeur
+    participant S as Programme solend
+    participant T as Token Program
+    P->>S: repay(amount)
+    S->>S: accumuler les intérêts
+    S->>S: montant = min(amount, dette actuelle)
+    S->>S: refuser si le reste est une poussière
+    S->>T: transfer_checked du payeur vers liquidity_vault
+    T-->>S: ok
+    S->>S: réduire la dette, augmenter cash
+    S-->>P: événement Repaid
+```
+
+**Comment le lire.** « Payeur » est souvent l'emprunteur, mais n'importe qui peut rembourser pour lui.
+
+Pas d'oracle, pas de pause : rembourser est toujours possible.
+
+## Liquidation
+
+```mermaid
+sequenceDiagram
+    actor L as Liquidateur
+    participant S as Programme solend
+    participant O as Comptes de prix
+    participant T as Token Program
+    L->>S: liquidate(max_repay, min_collateral_out)
+    S->>S: accumuler les intérêts de la dette
+    S->>O: lire les deux prix
+    O-->>S: prix vérifiés
+    S->>S: calculer HF au prix central
+    alt HF supérieur ou égal à 1
+        S-->>L: erreur PositionHealthy
+    else position liquidable
+        S->>S: devis : remboursé, saisi, créance perdue
+        S->>T: transfer_checked du liquidateur vers liquidity_vault
+        S->>T: transfer_checked du collateral_vault vers le liquidateur
+        S->>S: mettre à jour position et pools
+        opt plus de collatéral et dette restante
+            S->>S: effacer la créance, événement BadDebtRealized
+        end
+        S-->>L: événement Liquidated
+    end
+```
+
+**Comment le lire.** Le bloc `opt` ne s'exécute que si sa condition est vraie.
+
+Les deux transferts sont dans la même transaction : le liquidateur ne peut pas recevoir sans payer.
+
+## Mise à jour des paramètres de risque
+
+```mermaid
+sequenceDiagram
+    participant E as Moteur Python
+    actor R as Responsable du risque
+    participant S as Programme solend
+    E->>R: fichier de proposition
+    R->>R: relire et décider
+    R->>S: update_risk_config(config) signé
+    S->>S: vérifier le rôle
+    S->>S: vérifier les bornes
+    S->>S: vérifier pas de baisse du seuil et délai
+    alt règle violée
+        S-->>R: erreur nommée, aucun changement
+    else conforme
+        S->>S: enregistrer la configuration
+        S-->>R: événement RiskConfigUpdated
+    end
+```
+
+**Comment le lire.** La première flèche est hors chaîne : un simple fichier.
+
+La décision reste humaine, et le programme revérifie tout quoi qu'on lui envoie.
