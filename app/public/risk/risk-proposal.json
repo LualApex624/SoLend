@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-04T06:23:23Z",
+  "dataSource": {
+    "kind": "synthetic",
+    "description": "Invented prices generated with seed 7. They describe no market."
+  },
+  "proposals": [
+    {
+      "symbol": "SOL",
+      "rationale": "Annualized volatility 79%, max drawdown 89%. Grade extreme, estimated 3 day drop of 16.6%.",
+      "ltvBps": 6600,
+      "liquidationThresholdBps": 7500,
+      "liquidationBonusBps": 1000
+    },
+    {
+      "symbol": "mSOL",
+      "rationale": "Annualized volatility 79%, max drawdown 89%. Grade extreme, estimated 3 day drop of 17.1%.",
+      "ltvBps": 6600,
+      "liquidationThresholdBps": 7500,
+      "liquidationBonusBps": 1000
+    }
+  ]
+}

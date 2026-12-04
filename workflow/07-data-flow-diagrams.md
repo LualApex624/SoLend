@@ -57,6 +57,8 @@ flowchart TD
     ENG -->|rapport JSON| REP[("risk-report.json")]
     ENG -->|proposition JSON| PRO[("risk-proposal.json")]
     REP --> APP(["P1 : Application web"])
+    PRO --> APP
+    ACC -->|positions lues en direct| APP
     PRO --> CMD(["P5 : Commande apply"])
     CONF[("pool-config.json")] --> CMD
     ACC -->|export en lecture seule| CONF
@@ -68,3 +70,5 @@ flowchart TD
 **Comment le lire.** Le circuit part des données, passe par le moteur et revient sur la chaîne seulement à travers une personne.
 
 Le moteur Python n'a aucune clé et aucun accès en écriture.
+
+L'application affiche le rapport et la proposition, et calcule elle-même l'exposition des positions ouvertes. Les deux exports « en lecture seule » ne sont pas encore écrits : des fichiers d'exemple les remplacent.

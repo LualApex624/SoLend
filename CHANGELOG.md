@@ -15,3 +15,4 @@ All notable changes to this project are listed here. Versions are Git tags.
 * Borrowing within the loan to value, and repayment by any wallet at any time.
 * Liquidation with a close factor, a bonus and immediate write off of bad debt.
 * Python risk engine: synthetic or CSV prices, volatility, drawdown, correlations, stress tests, parameter proposals, charts and an apply command that signs nothing.
+* Web app for localnet and Devnet: markets, borrowing, liquidations and risk views, transaction simulation and review before signing, a local demo market and browser tests.

@@ -127,6 +127,36 @@ sequenceDiagram
 
 Les deux transferts sont dans la même transaction : le liquidateur ne peut pas recevoir sans payer.
 
+## Une action dans l'application
+
+```mermaid
+sequenceDiagram
+    actor U as Utilisateur
+    participant A as Application web
+    participant W as Portefeuille
+    participant N as Nœud RPC
+    participant S as Programme solend
+    U->>A: saisir un montant
+    A->>A: contrôler le montant avec les règles du programme
+    A->>N: simuler la transaction
+    N->>S: exécution à blanc
+    S-->>N: succès ou erreur nommée
+    N-->>A: résultat et unités de calcul
+    A-->>U: récapitulatif à relire
+    U->>A: signer et envoyer
+    A->>W: demande de signature
+    W-->>A: transaction signée
+    A->>N: envoyer la transaction
+    N->>S: exécution
+    A-->>U: confirmation ou explication de l'erreur
+```
+
+**Comment le lire.** Deux passages par le programme : une répétition à blanc, puis l'exécution après signature.
+
+Les contrôles de l'application évitent des signatures inutiles. Ils ne protègent rien : seul le programme fait autorité.
+
+La limite d'unités de calcul est posée avec une marge, car les intérêts à calculer peuvent différer entre la répétition et l'exécution.
+
 ## Mise à jour des paramètres de risque
 
 ```mermaid
