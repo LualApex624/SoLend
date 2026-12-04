@@ -1,0 +1,50 @@
+# Exercices SoLend
+
+Réécris toi même quelques points clés du protocole, avec des tests pour te corriger.
+
+| N° | Phase | Sujet | Difficulté | Durée | Progression |
+|----|-------|-------|------------|-------|-------------|
+| [01](ex01-market-address/README.md) | 2 | Dériver la PDA d'un marché | Facile | 20 min | [ ] |
+| [02](ex02-utilization/README.md) | 3 | Taux d'utilisation | Facile | 15 min | [ ] |
+| [03](ex03-borrow-rate/README.md) | 3 | Taux d'emprunt à kink | Moyenne | 30 min | [ ] |
+| [04](ex04-interest-index/README.md) | 3 | Mise à jour de l'index d'intérêts | Moyenne à difficile | 45 min | [ ] |
+
+Guides associés : [phase 2](../docs/guides/02-squelette.md) et [phase 3](../docs/guides/03-taux-d-interet.md). Pour travailler sans modèle sous les yeux, fais l'exercice avant de lire les passages de code que le guide commente.
+
+## Mode d'emploi
+
+1. Ouvre le `README.md` de l'exercice.
+2. Écris ta réponse dans `src/lib.rs`, à la place de `todo!()`. Ne modifie pas les tests.
+3. Lance les tests de cet exercice depuis la racine du dépôt (remplace le nom du paquet) :
+
+```bash
+RUSTUP_TOOLCHAIN=stable cargo test --manifest-path exercises/Cargo.toml -p ex02-utilization
+```
+
+4. Pour tout lancer, sans t'arrêter au premier exercice en échec :
+
+```bash
+RUSTUP_TOOLCHAIN=stable cargo test --manifest-path exercises/Cargo.toml --no-fail-fast
+```
+
+5. Si tu bloques, déplie les indices un par un.
+6. Quand tout passe, coche la case : `[x]`.
+
+Il est normal que les tests échouent tant que `todo!()` est en place.
+
+`RUSTUP_TOOLCHAIN=stable` utilise la version stable de Rust déjà installée au lieu de celle fixée par `rust-toolchain.toml`.
+
+Ce dossier forme un espace de travail Cargo séparé : ton code n'entre jamais dans la compilation de l'application. Les exercices 02 à 04 utilisent `crates/solend-math` pour quelques outils. Chaque énoncé dit ce qu'il est interdit d'appeler.
+
+## Correction (sur demande)
+
+Quand tu le souhaites, ouvre une **session séparée** et demande par exemple : « corrige mon exercice 03 ». Cette session :
+
+* lance les tests de l'exercice ;
+* explique chaque erreur avec des mots simples et un exemple chiffré ;
+* donne **un indice avant la solution**, et ne montre la solution que si tu la demandes ensuite ;
+* ne touche pas au code du projet (`crates/`, `programs/` et le reste hors de tes exercices).
+
+## Tes réponses
+
+Tes réponses t'appartiennent. Elles **ne sont pas commitées** et **ne sont pas écrasées** : aucune session ne doit les ajouter à Git, les remplacer ou les remettre à zéro. Avant un `git add`, vérifie que tes fichiers `src/lib.rs` n'en font pas partie.

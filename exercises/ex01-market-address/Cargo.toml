@@ -1,0 +1,8 @@
+[package]
+name = "ex01-market-address"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+solana-pubkey = { version = "=3.0.0", features = ["curve25519"] }
