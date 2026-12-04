@@ -4,6 +4,8 @@ import { isAddress, type Address } from "@solana/kit";
 import { AppError } from "../appError.ts";
 
 const MAINNET_GENESIS_HASH = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKGLpA5E8Kd5H";
+const DEVNET_GENESIS_HASH = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+const TESTNET_GENESIS_HASH = "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY";
 const LOCAL_HOSTS = ["127.0.0.1", "localhost", "[::1]"];
 
 export type Cluster = "localnet" | "devnet";
@@ -67,9 +69,15 @@ export function parseDeployment(input: unknown): Deployment {
   };
 }
 
-export function assertAllowedGenesis(genesisHash: string): void {
+export function assertAllowedGenesis(genesisHash: string, cluster: Cluster): void {
   if (genesisHash === MAINNET_GENESIS_HASH) {
     throw new AppError("This RPC endpoint serves mainnet. SoLend is unaudited and refuses to use it.");
+  }
+  if (cluster === "devnet" && genesisHash !== DEVNET_GENESIS_HASH) {
+    throw new AppError("This RPC endpoint is not Devnet, although the deployment file says so.");
+  }
+  if (cluster === "localnet" && [DEVNET_GENESIS_HASH, TESTNET_GENESIS_HASH].includes(genesisHash)) {
+    throw new AppError("This RPC endpoint serves a public network, not a local one.");
   }
 }
 

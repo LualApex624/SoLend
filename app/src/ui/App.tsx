@@ -30,7 +30,7 @@ async function loadDeployment(): Promise<Deployment | null> {
   if (!response.headers.get("content-type")?.includes("json")) return null;
   const deployment = parseDeployment(await response.json());
   const rpc = createSolanaRpc(deployment.rpcUrl);
-  assertAllowedGenesis(await rpc.getGenesisHash().send());
+  assertAllowedGenesis(await rpc.getGenesisHash().send(), deployment.cluster);
   return deployment;
 }
 
