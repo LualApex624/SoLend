@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "risk-report.schema.json",
+  "title": "SoLend risk report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "generatedAt", "dataSource", "window", "assets", "correlations", "stressTests"],
+  "properties": {
+    "version": { "const": 1 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "dataSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "description"],
+      "properties": {
+        "kind": { "enum": ["synthetic", "historical"], "description": "synthetic data must be labelled in any interface" },
+        "description": { "type": "string" }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end", "observations"],
+      "properties": {
+        "start": { "type": "string", "format": "date" },
+        "end": { "type": "string", "format": "date" },
+        "observations": { "type": "integer", "minimum": 2 }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["symbol", "annualizedVolatility", "maxDrawdown", "riskScore", "riskGrade"],
+        "properties": {
+          "symbol": { "type": "string" },
+          "annualizedVolatility": { "type": "number", "minimum": 0 },
+          "maxDrawdown": { "type": "number", "minimum": 0, "maximum": 1 },
+          "riskScore": { "type": "number", "minimum": 0, "maximum": 100 },
+          "riskGrade": { "enum": ["low", "medium", "high", "extreme"] }
+        }
+      }
+    },
+    "correlations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["symbols", "matrix"],
+      "properties": {
+        "symbols": { "type": "array", "items": { "type": "string" } },
+        "matrix": { "type": "array", "items": { "type": "array", "items": { "type": "number", "minimum": -1, "maximum": 1 } } }
+      }
+    },
+    "stressTests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scenario", "shocks", "liquidatablePositions", "debtAtRiskUsd", "badDebtUsd"],
+        "properties": {
+          "scenario": { "type": "string" },
+          "shocks": { "type": "object", "additionalProperties": { "type": "number", "minimum": -1 } },
+          "liquidatablePositions": { "type": "integer", "minimum": 0 },
+          "debtAtRiskUsd": { "type": "number", "minimum": 0 },
+          "badDebtUsd": { "type": "number", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

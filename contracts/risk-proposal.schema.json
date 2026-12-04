@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "risk-proposal.schema.json",
+  "title": "SoLend risk parameter proposal",
+  "description": "Written by the risk engine, reviewed by a person, then signed by the risk authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "generatedAt", "dataSource", "proposals"],
+  "properties": {
+    "version": { "const": 1 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "dataSource": { "enum": ["synthetic", "historical"] },
+    "proposals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["symbol", "rationale", "ltvBps", "liquidationThresholdBps", "liquidationBonusBps"],
+        "properties": {
+          "symbol": { "type": "string" },
+          "rationale": { "type": "string" },
+          "ltvBps": { "type": "integer", "minimum": 0, "maximum": 9000 },
+          "liquidationThresholdBps": { "type": "integer", "minimum": 0, "maximum": 9500 },
+          "liquidationBonusBps": { "type": "integer", "minimum": 0, "maximum": 2000 }
+        }
+      }
+    }
+  }
+}
