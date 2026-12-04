@@ -3,7 +3,7 @@
 import type { Instruction } from "@solana/kit";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
-import { explainError } from "../chain/errors.ts";
+import { explainError, unsettledSignature } from "../chain/errors.ts";
 import { send, simulate } from "../chain/send.ts";
 import { Button, Facts, Notice } from "./primitives.tsx";
 import { useApp, useSession } from "./state.ts";
@@ -32,7 +32,8 @@ type Phase =
     }
   | { name: "sending" }
   | { name: "done"; signature: string }
-  | { name: "failed"; message: string };
+  /** The signature is set when a signed transaction may still go through. */
+  | { name: "failed"; message: string; signature?: string | null };
 
 export function TransactionForm({
   label,
@@ -106,7 +107,8 @@ export function TransactionForm({
       change("");
       setPhase({ name: "done", signature });
     } catch (error) {
-      setPhase({ name: "failed", message: explainError(error) });
+      const signature = unsettledSignature(error);
+      setPhase({ name: "failed", message: explainError(error), signature });
     }
     await refresh();
   }
@@ -187,24 +189,40 @@ export function TransactionForm({
       {phase.name === "done" && (
         <Notice role="status">
           <p className="font-medium">Transaction confirmed.</p>
-          <p className="break-all text-muted">{phase.signature}</p>
-          {deployment.cluster === "devnet" && (
-            <a
-              className="underline underline-offset-4 hover:text-accent"
-              href={`https://explorer.solana.com/tx/${phase.signature}?cluster=devnet`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              View on Solana Explorer ↗
-            </a>
-          )}
+          <SignatureLine signature={phase.signature} devnet={deployment.cluster === "devnet"} />
         </Notice>
       )}
       {phase.name === "failed" && (
         <Notice tone="danger" role="alert">
-          {phase.message}
+          <p>{phase.message}</p>
+          {phase.signature && (
+            <>
+              <p className="mt-2 font-medium">
+                It was signed and may still go through. Check your balances before trying again.
+              </p>
+              <SignatureLine signature={phase.signature} devnet={deployment.cluster === "devnet"} />
+            </>
+          )}
         </Notice>
       )}
     </div>
+  );
+}
+
+function SignatureLine({ signature, devnet }: { signature: string; devnet: boolean }) {
+  return (
+    <>
+      <p className="break-all text-muted">{signature}</p>
+      {devnet && (
+        <a
+          className="underline underline-offset-4 hover:text-accent"
+          href={`https://explorer.solana.com/tx/${signature}?cluster=devnet`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          View on Solana Explorer
+        </a>
+      )}
+    </>
   );
 }

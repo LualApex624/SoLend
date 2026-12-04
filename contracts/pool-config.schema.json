@@ -34,8 +34,8 @@
           "collateralCap": { "$ref": "#/$defs/amount" },
           "borrowCap": { "$ref": "#/$defs/amount" },
           "minBorrow": { "$ref": "#/$defs/amount" },
-          "maxPriceAgeSecs": { "type": "integer", "minimum": 1, "maximum": 300 },
-          "maxConfidenceBps": { "type": "integer", "minimum": 1, "maximum": 500 },
+          "maxPriceAgeSecs": { "type": "integer", "minimum": 30, "maximum": 300 },
+          "maxConfidenceBps": { "type": "integer", "minimum": 50, "maximum": 500 },
           "lastThresholdDecreaseAt": { "type": "integer", "minimum": 0 }
         }
       }

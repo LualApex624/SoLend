@@ -67,6 +67,32 @@ def test_analyze_then_apply_produces_a_pool_config(tmp_path, capsys):
     assert "Nothing was signed or sent" in printed
 
 
+def test_apply_warns_that_a_lower_threshold_reaches_open_positions(tmp_path, capsys):
+    analyze(tmp_path)
+    proposal = read(tmp_path / "risk-proposal.json")
+    entry = next(p for p in proposal["proposals"] if p["symbol"] == "SOL")
+    entry.update(ltvBps=6000, liquidationThresholdBps=7600, liquidationBonusBps=500)
+    (tmp_path / "risk-proposal.json").write_text(json.dumps(proposal))
+
+    code = main(
+        [
+            "apply",
+            "--proposal",
+            str(tmp_path / "risk-proposal.json"),
+            "--pool-config",
+            str(EXAMPLES / "pool-config.json"),
+            "--symbol",
+            "SOL",
+            "--out",
+            str(tmp_path / "next.json"),
+        ]
+    )
+
+    assert code == 0
+    printed = capsys.readouterr().out
+    assert "health factor under 1.0526 today becomes liquidatable" in printed
+
+
 def test_csv_prices_need_a_description(tmp_path, capsys):
     prices = tmp_path / "prices.csv"
     prices.write_text("date,SOL\n2026-01-01,100\n2026-01-02,110\n2026-01-03,99\n")

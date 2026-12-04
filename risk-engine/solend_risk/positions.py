@@ -43,15 +43,20 @@ def load_snapshot(path: Path) -> list[PositionSnapshot]:
         document = read_json(path, "positions-snapshot.schema.json")
     except ContractError as error:
         raise SnapshotError(f"positions snapshot refused: {error}") from error
-    return [
-        PositionSnapshot(
-            owner=entry["owner"],
-            collateral_symbol=entry["collateralSymbol"],
-            collateral_amount=float(entry["collateralAmount"]),
-            debt_symbol=entry["debtSymbol"],
-            debt_amount=float(entry["debtAmount"]),
-            liquidation_threshold=entry["liquidationThresholdBps"] / BPS,
-            liquidation_bonus=entry["liquidationBonusBps"] / BPS,
-        )
-        for entry in document["positions"]
-    ]
+    try:
+        return [_position(entry) for entry in document["positions"]]
+    except OverflowError as error:
+        # An integer of any length is valid JSON but may not fit in a float.
+        raise SnapshotError("positions snapshot refused: every amount must be finite") from error
+
+
+def _position(entry: dict) -> PositionSnapshot:
+    return PositionSnapshot(
+        owner=entry["owner"],
+        collateral_symbol=entry["collateralSymbol"],
+        collateral_amount=float(entry["collateralAmount"]),
+        debt_symbol=entry["debtSymbol"],
+        debt_amount=float(entry["debtAmount"]),
+        liquidation_threshold=entry["liquidationThresholdBps"] / BPS,
+        liquidation_bonus=entry["liquidationBonusBps"] / BPS,
+    )

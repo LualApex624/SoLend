@@ -1,3 +1,4 @@
+import json
 import math
 import re
 from pathlib import Path
@@ -6,6 +7,7 @@ import pandas as pd
 import pytest
 
 from solend_risk import bounds
+from solend_risk.contracts import CONTRACTS
 from solend_risk.proposal import (
     ParameterProposal,
     ProposalError,
@@ -31,6 +33,24 @@ def test_bounds_match_the_program(name):
 
     assert declared is not None
     assert getattr(bounds, name) == int(declared.group(1).replace("_", ""))
+
+
+@pytest.mark.parametrize(
+    ("field", "low", "high"),
+    [
+        ("maxPriceAgeSecs", "MIN_PRICE_AGE_SECS", "MAX_PRICE_AGE_SECS"),
+        ("maxConfidenceBps", "MIN_CONFIDENCE_BPS", "MAX_CONFIDENCE_BPS"),
+    ],
+)
+def test_the_price_filter_limits_of_the_schema_match_the_program(field, low, high):
+    schema = json.loads((CONTRACTS / "pool-config.schema.json").read_text())
+    rules = schema["properties"]["pools"]["items"]["properties"][field]
+    source = CONFIG_RS.read_text()
+
+    for name, value in ((low, rules["minimum"]), (high, rules["maximum"])):
+        declared = re.search(rf"const {name}: \w+ = ([\d_]+);", source)
+        assert declared is not None
+        assert value == int(declared.group(1).replace("_", ""))
 
 
 def test_a_calm_price_keeps_the_normal_law_estimate():

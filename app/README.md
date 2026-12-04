@@ -44,7 +44,17 @@ It reads `public/deployment.json` at run time (written by `pnpm localnet`, ignor
 | `pools` | `symbol`, `name`, `pool`, `priceAccount`, optional `riskSymbol` matching the risk report |
 | `faucetUrl` | localnet only |
 
+Before anything else the app asks the node for its genesis hash and stops when it does not fit `cluster`: mainnet is always refused, `devnet` must answer as Devnet, and `localnet` may not be a public network.
+
 The risk view reads `public/risk/risk-report.json` and `public/risk/risk-proposal.json`. The committed copies come from synthetic prices and are labelled as such on screen.
+
+## Hosting the build
+
+`pnpm build` writes a content security policy into `index.html`. It cannot forbid other sites from framing the app, so the host must send this HTTP header as well:
+
+```text
+Content-Security-Policy: frame-ancestors 'none'
+```
 
 ## Layout
 

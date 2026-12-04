@@ -51,8 +51,13 @@ impl Pool {
         let payment = debt::repayment(position.scaled_debt, offered, self.borrow_index).math()?;
         let remaining = position.scaled_debt - payment.scaled_reduction;
         if remaining > 0 {
-            let owed = debt::debt_amount(remaining, self.borrow_index).math()?;
-            require!(owed >= self.risk.min_borrow, SolendError::DustDebtRemaining);
+            let before = debt::debt_amount(position.scaled_debt, self.borrow_index).math()?;
+            let after = debt::debt_amount(remaining, self.borrow_index).math()?;
+            // A debt already under the minimum, after it was raised, stays free to shrink.
+            require!(
+                after >= self.risk.min_borrow || before < self.risk.min_borrow,
+                SolendError::DustDebtRemaining
+            );
         }
         self.book_payment(position, payment)?;
         Ok(payment.amount)

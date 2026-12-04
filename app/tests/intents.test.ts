@@ -127,7 +127,13 @@ describe("borrow", () => {
 });
 
 describe("repay", () => {
-  const input = { debt: 8_000n * USDC, minBorrow: 10n * USDC, token, wallet: 20_000n * USDC };
+  const input = {
+    debt: 8_000n * USDC,
+    debtNow: 8_000n * USDC,
+    minBorrow: 10n * USDC,
+    token,
+    wallet: 20_000n * USDC,
+  };
 
   it("sends the largest number to clear a debt that is still growing", () => {
     expect(checkRepay({ ...input, text: "8000" })).toEqual({
@@ -145,10 +151,25 @@ describe("repay", () => {
     });
   });
 
+  it("accepts a repayment that leaves exactly the minimum", () => {
+    expect(checkRepay({ ...input, text: "7990" })).toMatchObject({ ok: true });
+  });
+
+  it("judges what is left on the debt as it is now, not on the interest to come", () => {
+    // A minute of interest is expected, but the transaction may run before any of it.
+    const growing = { ...input, debt: input.debtNow + 1_523n };
+
+    expect(checkRepay({ ...growing, text: "7990.001" })).toMatchObject({ ok: false });
+  });
+
+  it("lets a debt below a raised minimum shrink", () => {
+    expect(checkRepay({ ...input, minBorrow: U64_MAX, text: "100" })).toMatchObject({ ok: true });
+  });
+
   it.each([
     [{ text: "7995" }, "This would leave less than 10 USDC of debt. Repay less, or everything."],
     [{ text: "8000", wallet: 100n * USDC }, "You only hold 100 USDC."],
-    [{ text: "1", debt: 0n }, "This position has no debt."],
+    [{ text: "1", debt: 0n, debtNow: 0n }, "This position has no debt."],
   ])("refuses %o", (change, message) => {
     expect(checkRepay({ ...input, ...change })).toEqual({ ok: false, message });
   });
@@ -167,6 +188,10 @@ describe("liquidation", () => {
   });
 
   it.each([
+    [
+      { status: "crumb" },
+      "This would leave almost no collateral under a debt it cannot pay. Repay a little more.",
+    ],
     [{ status: "healthy" }, "This position is healthy."],
     [{ status: "dust" }, "This repayment would leave a debt below the pool minimum."],
     [{ status: "nothing" }, "This repayment is too small to seize any collateral."],

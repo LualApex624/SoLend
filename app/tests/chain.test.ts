@@ -4,8 +4,10 @@ import { createHash } from "node:crypto";
 import { getAddressDecoder } from "@solana/kit";
 import { describe, expect, it } from "vitest";
 
+import { programData } from "../src/chain/market.ts";
 import { decodeClockTime, decodePriceUpdate } from "../src/chain/oracleAccount.ts";
 import { assertAllowedGenesis, parseDeployment } from "../src/config/deployment.ts";
+import { SOLEND_PROGRAM_ADDRESS } from "../src/generated/solend/index.ts";
 
 const addressOf = (byte: number) => getAddressDecoder().decode(new Uint8Array(32).fill(byte));
 
@@ -42,11 +44,27 @@ describe("deployment file", () => {
     expect(() => parseDeployment(devnet)).toThrow(/faucet/i);
   });
 
-  it("never lets the app talk to mainnet, whatever the file says", () => {
-    expect(() => assertAllowedGenesis("5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKGLpA5E8Kd5H")).toThrow(
-      /mainnet/i,
-    );
-    expect(() => assertAllowedGenesis(addressOf(9))).not.toThrow();
+  const mainnet = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKGLpA5E8Kd5H";
+  const devnet = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+  const testnet = "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY";
+
+  it.each(["localnet", "devnet"] as const)(
+    "never lets a %s deployment talk to mainnet, whatever the file says",
+    (cluster) => {
+      expect(() => assertAllowedGenesis(mainnet, cluster)).toThrow(/mainnet/i);
+    },
+  );
+
+  it("accepts only devnet behind a devnet deployment", () => {
+    expect(() => assertAllowedGenesis(devnet, "devnet")).not.toThrow();
+    expect(() => assertAllowedGenesis(testnet, "devnet")).toThrow(/not devnet/i);
+    expect(() => assertAllowedGenesis(addressOf(9), "devnet")).toThrow(/not devnet/i);
+  });
+
+  it("accepts only a private chain behind a localnet deployment", () => {
+    expect(() => assertAllowedGenesis(addressOf(9), "localnet")).not.toThrow();
+    expect(() => assertAllowedGenesis(devnet, "localnet")).toThrow(/public network/i);
+    expect(() => assertAllowedGenesis(testnet, "localnet")).toThrow(/public network/i);
   });
 });
 
@@ -95,5 +113,29 @@ describe("clock", () => {
     data.writeBigInt64LE(1_700_000_000n, 32);
 
     expect(decodeClockTime(new Uint8Array(data))).toBe(1_700_000_000n);
+  });
+});
+
+describe("an account read from the network", () => {
+  const discriminator = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
+  const account = {
+    exists: true,
+    address: addressOf(1),
+    programAddress: SOLEND_PROGRAM_ADDRESS,
+    data: new Uint8Array([...discriminator, 9]),
+  } as never as Parameters<typeof programData>[0] & object;
+
+  it("is read when the lending program owns it and its type matches", () => {
+    expect(programData(account, discriminator, "market")).toHaveLength(9);
+  });
+
+  it.each([
+    ["another program owns it", { programAddress: addressOf(9) }],
+    ["its type differs", { data: new Uint8Array(9) }],
+    ["it does not exist", { exists: false }],
+  ])("is refused when %s", (_label, change) => {
+    const forged = { ...account, ...change } as typeof account;
+
+    expect(() => programData(forged, discriminator, "market")).toThrow(/market account/);
   });
 });

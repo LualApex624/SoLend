@@ -62,7 +62,7 @@ Chaque acteur a un petit nombre d'actions, ce qui limite les chemins à sécuris
 ### UC2 : mettre à jour les paramètres
 * **Préconditions** : être `admin` ou `risk_authority` pour le risque, `admin` pour le modèle de taux.
 * **Scénario nominal** : relire la proposition, signer `update_risk_config` ou `update_rate_model` (qui accumule d'abord les intérêts avec l'ancien modèle).
-* **Erreurs** : `Unauthorized`, `InvalidRiskConfig`, `ThresholdDecreaseTooLarge`, `ThresholdCooldownActive`, `InvalidRateModel`.
+* **Erreurs** : `Unauthorized`, `InvalidRiskConfig` (dont un filtre de prix sous son plancher), `ThresholdDecreaseTooLarge`, `ThresholdCooldownActive`, `InvalidRateModel`.
 
 ### UC3 : mettre en pause
 * **Préconditions** : être `admin` ou `risk_authority`.
@@ -105,7 +105,7 @@ Erreurs de prix communes : `InvalidOracleAccount`, `PriceFeedMismatch`, `PriceNo
 ### UC10 : liquider
 * **Préconditions** : `HF < 1`, prix valides.
 * **Scénario nominal** : accumulation, calcul du devis, paiement de la dette, transfert du collatéral, effacement éventuel d'une créance irrécouvrable.
-* **Erreurs** : `PositionHealthy`, `NoDebt`, `ZeroAmount`, `SlippageExceeded`, `DustDebtRemaining`, `NothingToLiquidate`, erreurs de prix.
+* **Erreurs** : `PositionHealthy`, `NoDebt`, `ZeroAmount`, `SlippageExceeded`, `DustDebtRemaining`, `DustCollateralRemaining`, `NothingToLiquidate`, erreurs de prix.
 
 ### UC11 : analyser le risque
 * **Préconditions** : historique de prix, instantané de positions.

@@ -79,8 +79,12 @@ def load_csv(path: Path, description: str, kind: str = "historical") -> MarketDa
     """Reads a `date` column followed by one column of closes per asset."""
     try:
         table = pd.read_csv(path, dtype=str)
+        # Read apart because pandas renames a repeated column instead of reporting it.
+        names = pd.read_csv(path, dtype=str, header=None, nrows=1).iloc[0]
     except (OSError, ValueError) as error:
         raise DataError(f"cannot read {path}: {error}") from error
+    if names.duplicated().any():
+        raise DataError("a column name appears twice")
     if "date" not in table:
         raise DataError("the first line needs a date column")
     if len(table.columns) < 2:
@@ -99,5 +103,8 @@ def load_csv(path: Path, description: str, kind: str = "historical") -> MarketDa
         raise DataError("every price must be positive and finite")
     if not (dates.is_monotonic_increasing and dates.is_unique):
         raise DataError("dates must be strictly increasing")
+    # Volatility and shock horizons count days; a few gaps pass, another frequency does not.
+    if dates.diff().median() != pd.Timedelta(days=1):
+        raise DataError("closes must be daily")
     closes.index = pd.DatetimeIndex(dates)
     return MarketData(closes, DataSource(kind, description))

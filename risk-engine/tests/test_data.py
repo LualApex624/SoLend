@@ -49,6 +49,8 @@ def test_csv_prices_are_loaded(tmp_path):
         ("date,SOL\n2026-01-02,1\n2026-01-01,2\n2026-01-03,3\n", "increasing"),
         ("date,SOL\n2026-01-01,1\n2026-01-01,2\n2026-01-03,3\n", "increasing"),
         ("date,SOL\n2026-01-01,1\n2026-01-02,2\n", "at least 3"),
+        ("date,SOL\n2026-01-01,1\n2026-01-08,2\n2026-01-15,3\n", "daily"),
+        ("date,SOL,SOL\n2026-01-01,1,1\n2026-01-02,2,2\n2026-01-03,3,3\n", "twice"),
     ],
 )
 def test_unusable_csv_is_refused(tmp_path, text, message):
@@ -65,3 +67,9 @@ def test_unknown_symbol_is_refused():
 def test_too_short_a_synthetic_series_is_refused(days):
     with pytest.raises(DataError, match="at least 3"):
         synthetic_market(seed=1, days=days)
+
+
+def test_a_missing_day_here_and_there_is_tolerated(tmp_path):
+    path = write(tmp_path, "date,SOL\n2026-01-01,1\n2026-01-02,2\n2026-01-03,3\n2026-01-06,4\n")
+
+    assert len(load_csv(path, description="one gap").closes) == 4

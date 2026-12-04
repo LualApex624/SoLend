@@ -85,7 +85,7 @@ sequenceDiagram
     P->>S: repay(amount)
     S->>S: accumuler les intérêts
     S->>S: montant = min(amount, dette actuelle)
-    S->>S: refuser si le reste est une poussière
+    S->>S: refuser un reste qui passe sous min_borrow
     S->>S: réduire la dette, augmenter cash
     S->>T: transfer_checked du payeur vers liquidity_vault
     T-->>S: ok
@@ -94,7 +94,7 @@ sequenceDiagram
 
 **Comment le lire.** « Payeur » est souvent l'emprunteur, mais n'importe qui peut rembourser pour lui.
 
-Pas d'oracle, pas de pause : rembourser est toujours possible.
+Pas d'oracle, pas de pause : rembourser est toujours possible. Une dette déjà sous un `min_borrow` relevé peut diminuer librement.
 
 ## Liquidation
 
@@ -144,14 +144,17 @@ sequenceDiagram
     N-->>A: résultat et unités de calcul
     A-->>U: récapitulatif à relire
     U->>A: signer et envoyer
+    A->>N: simuler à nouveau pour fixer la limite de calcul
+    N->>S: exécution à blanc
+    N-->>A: unités de calcul
     A->>W: demande de signature
     W-->>A: transaction signée
     A->>N: envoyer la transaction
     N->>S: exécution
-    A-->>U: confirmation ou explication de l'erreur
+    A-->>U: confirmation, explication de l'erreur ou signature à vérifier
 ```
 
-**Comment le lire.** Deux passages par le programme : une répétition à blanc, puis l'exécution après signature.
+**Comment le lire.** Trois passages par le programme : une répétition à blanc avant le récapitulatif, une seconde au moment d'envoyer, puis l'exécution après signature. Seule la dernière change des comptes.
 
 Les contrôles de l'application évitent des signatures inutiles. Ils ne protègent rien : seul le programme fait autorité.
 

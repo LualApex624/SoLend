@@ -1,15 +1,18 @@
 // Turns whatever a wallet, the RPC node or a program throws into one actionable sentence.
 import {
   isSolanaError,
+  SOLANA_ERROR__FAILED_TO_SEND_TRANSACTION,
   SOLANA_ERROR__INSTRUCTION_ERROR__COMPUTATIONAL_BUDGET_EXCEEDED,
   SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
+  type Signature,
 } from "@solana/kit";
 
 import { PROGRAM_ERRORS } from "../generated/errorMessages.ts";
 import { AppError } from "../appError.ts";
 
 const STALE_PRICE = 6028;
-const TOKEN_INSUFFICIENT_FUNDS = 1;
+// The token program and the system program both answer 1 when an amount is missing.
+const INSUFFICIENT_FUNDS = 1;
 const MAX_DETAIL = 200;
 
 const ADVICE: Readonly<Record<number, string>> = {
@@ -43,13 +46,31 @@ export function explainError(error: unknown): string {
   return `The request failed: ${detail.slice(0, MAX_DETAIL)}`;
 }
 
+/**
+ * The signature of a transaction whose outcome is unknown: it was signed, then sending
+ * or confirming it failed. Null when nothing was signed or a program refused it.
+ */
+export function unsettledSignature(error: unknown): Signature | null {
+  if (!isSolanaError(error, SOLANA_ERROR__FAILED_TO_SEND_TRANSACTION)) return null;
+  const refused = causes(error).some(
+    (cause) =>
+      isSolanaError(cause, SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM) ||
+      isSolanaError(cause, SOLANA_ERROR__INSTRUCTION_ERROR__COMPUTATIONAL_BUDGET_EXCEEDED),
+  );
+  if (refused || error.context.preflightData) return null;
+  const result = error.context.transactionPlanResult as { context?: { signature?: Signature } };
+  return result.context?.signature ?? null;
+}
+
 function explainCode(code: number): string {
   const message = PROGRAM_ERRORS[code];
   if (message) {
     const advice = ADVICE[code];
     return advice ? `${message}. ${advice}` : `${message}.`;
   }
-  if (code === TOKEN_INSUFFICIENT_FUNDS) return "Your token balance is too small for this amount.";
+  if (code === INSUFFICIENT_FUNDS) {
+    return "A balance is too small for this: check your tokens, and your SOL if it opens an account.";
+  }
   return `A program refused the transaction with code ${code}.`;
 }
 

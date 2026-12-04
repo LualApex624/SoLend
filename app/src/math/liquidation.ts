@@ -20,7 +20,7 @@ export interface LiquidationInput {
 
 export type LiquidationQuote =
   | { status: "ready"; repay: bigint; seize: bigint; badDebt: bigint }
-  | { status: "healthy" | "nothing" | "dust" };
+  | { status: "healthy" | "nothing" | "dust" | "crumb" };
 
 /** Prices both sides at mid: uncertainty alone must not liquidate anyone. */
 export function quoteLiquidation(input: LiquidationInput): LiquidationQuote {
@@ -33,23 +33,33 @@ export function quoteLiquidation(input: LiquidationInput): LiquidationQuote {
   );
   if (health === null || health >= WAD) return { status: "healthy" };
 
-  let repay = min(input.maxRepay, allowedRepayment(input, health));
+  const minimum = bindingMinimum(input);
+  let repay = min(input.maxRepay, allowedRepayment(input, health, minimum));
   let seize = collateralFor(input, repay);
   if (seize > input.collateral) {
     // Not enough collateral: take it all and pay only what it is worth.
-    repay = min(repay, repaymentForAllCollateral(input));
+    repay = min(repay, repaymentForCollateral(input, input.collateral));
     seize = input.collateral;
   }
   if (repay === 0n || seize === 0n) return { status: "nothing" };
 
   const remaining = input.debt - repay;
   if (seize === input.collateral) return { status: "ready", repay, seize, badDebt: remaining };
-  if (remaining > 0n && remaining < input.minBorrow) return { status: "dust" };
+  if (remaining > 0n) {
+    if (remaining < minimum) return { status: "dust" };
+    // A crumb left behind would postpone the write off of a debt it cannot pay.
+    if (repaymentForCollateral(input, input.collateral - seize) < minimum) return { status: "crumb" };
+  }
   return { status: "ready", repay, seize, badDebt: 0n };
 }
 
-function allowedRepayment(input: LiquidationInput, health: bigint): bigint {
-  const small = input.debt <= input.minBorrow * 2n;
+/** The pool minimum binds only a debt that already reaches it, so raising it traps nobody. */
+function bindingMinimum(input: LiquidationInput): bigint {
+  return input.debt >= input.minBorrow ? input.minBorrow : 0n;
+}
+
+function allowedRepayment(input: LiquidationInput, health: bigint, minimum: bigint): bigint {
+  const small = input.debt <= minimum * 2n;
   if (small || health < FULL_LIQUIDATION_HEALTH) return input.debt;
   return mulDiv(input.debt, CLOSE_FACTOR_BPS, BPS, "down");
 }
@@ -62,9 +72,10 @@ function collateralFor(input: LiquidationInput, repay: bigint): bigint {
   return amountWorth(rewarded, price.mid, decimals, "down");
 }
 
-function repaymentForAllCollateral(input: LiquidationInput): bigint {
+/** Debt tokens that buy an amount of collateral once the bonus is deducted. */
+function repaymentForCollateral(input: LiquidationInput, collateral: bigint): bigint {
   const { price, decimals } = input.collateralAsset;
-  const worth = value(input.collateral, price.mid, decimals, "up");
+  const worth = value(collateral, price.mid, decimals, "up");
   const beforeBonus = mulDiv(worth, BPS, withBonus(input), "up");
   const amount = amountWorth(beforeBonus, input.debtAsset.price.mid, input.debtAsset.decimals, "up");
   return min(amount, U64_MAX);

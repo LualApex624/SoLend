@@ -95,6 +95,8 @@ export const SOLEND_ERROR__NOTHING_TO_LIQUIDATE = 0x1795; // 6037
 export const SOLEND_ERROR__THRESHOLD_DECREASE_TOO_LARGE = 0x1796; // 6038
 /** ThresholdCooldownActive: The liquidation threshold was lowered less than an hour ago */
 export const SOLEND_ERROR__THRESHOLD_COOLDOWN_ACTIVE = 0x1797; // 6039
+/** DustCollateralRemaining: This repayment would leave a crumb of collateral under an unpayable debt */
+export const SOLEND_ERROR__DUST_COLLATERAL_REMAINING = 0x1798; // 6040
 
 export type SolendError =
   | typeof SOLEND_ERROR__BORROW_CAP_EXCEEDED
@@ -104,6 +106,7 @@ export type SolendError =
   | typeof SOLEND_ERROR__COLLATERAL_PAUSED
   | typeof SOLEND_ERROR__CONFIDENCE_TOO_WIDE
   | typeof SOLEND_ERROR__DEPOSIT_PAUSED
+  | typeof SOLEND_ERROR__DUST_COLLATERAL_REMAINING
   | typeof SOLEND_ERROR__DUST_DEBT_REMAINING
   | typeof SOLEND_ERROR__EXCEEDS_BORROW_LIMIT
   | typeof SOLEND_ERROR__INSUFFICIENT_COLLATERAL
@@ -148,6 +151,7 @@ if (process.env.NODE_ENV !== "production") {
     [SOLEND_ERROR__COLLATERAL_PAUSED]: `New collateral is paused for this pool`,
     [SOLEND_ERROR__CONFIDENCE_TOO_WIDE]: `The price is too uncertain`,
     [SOLEND_ERROR__DEPOSIT_PAUSED]: `Deposits are paused for this pool`,
+    [SOLEND_ERROR__DUST_COLLATERAL_REMAINING]: `This repayment would leave a crumb of collateral under an unpayable debt`,
     [SOLEND_ERROR__DUST_DEBT_REMAINING]: `The remaining debt would be below the pool minimum`,
     [SOLEND_ERROR__EXCEEDS_BORROW_LIMIT]: `The debt would exceed what the collateral allows`,
     [SOLEND_ERROR__INSUFFICIENT_COLLATERAL]: `The position does not hold that much collateral`,

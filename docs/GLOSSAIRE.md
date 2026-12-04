@@ -42,6 +42,8 @@ Les noms entre accents graves sont ceux utilisés dans les diagrammes et dans le
 | Créance irrécouvrable (`bad debt`) | Dette restante quand il n'y a plus de collatéral. |
 | `supply_cap`, `collateral_cap`, `borrow_cap` | Limites de dépôt prêté, de collatéral et d'emprunt d'un pool. |
 | `min_borrow` | Plus petite dette autorisée, pour éviter les positions que personne ne voudrait liquider. |
+| Minimum applicable | `min_borrow` tel qu'il contraint une dette donnée : zéro si elle est déjà dessous parce que le minimum a été relevé. |
+| Miette de collatéral | Reste de collatéral trop petit pour qu'un liquidateur vienne le chercher, qui retarderait la constatation d'une perte. |
 | Oracle | Source on-chain du prix d'un actif. |
 | Intervalle de confiance (`confidence`) | Incertitude autour d'un prix publié. |
 | Prix périmé | Prix trop ancien pour être utilisé. |

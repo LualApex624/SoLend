@@ -17,10 +17,14 @@ Réécris toi même quelques points clés du protocole, avec des tests pour te c
 | [11](ex11-liquidation-quote/README.md) | 7 | Le calcul d'une liquidation | Difficile | 45 min | [ ] |
 | [12](py12-historical-volatility/README.md) | 8 | La volatilité historique (Python) | Facile à moyenne | 25 min | [ ] |
 | [13](py13-max-drawdown/README.md) | 8 | Le drawdown maximal (Python) | Moyenne | 30 min | [ ] |
+| [14](ts14-parse-amount/README.md) | 8 bis | Lire un montant sans flottant (TypeScript) | Facile à moyenne | 30 min | [ ] |
+| [15](ts15-compute-unit-limit/README.md) | 8 bis | Choisir la limite d'unités de calcul (TypeScript) | Facile | 20 min | [ ] |
 
 Guides associés : [phase 2](../docs/guides/02-squelette.md), [phase 3](../docs/guides/03-taux-d-interet.md), [phase 4](../docs/guides/04-pool-de-pret.md), [phase 5](../docs/guides/05-collateral-et-oracle.md), [phase 6](../docs/guides/06-emprunt.md) et [phase 7](../docs/guides/07-liquidation.md). Pour travailler sans modèle sous les yeux, fais l'exercice avant de lire les passages de code que le guide commente.
 
 Guide des exercices Python : [phase 8](../docs/guides/08-moteur-de-risque.md). Leur mode d'emploi est [plus bas](#exercices-python-à-partir-du-12).
+
+Guide des exercices TypeScript : [phase 8 bis](../docs/guides/08bis-interface-web.md). Leur mode d'emploi est [plus bas](#exercices-typescript-à-partir-du-14).
 
 ## Mode d'emploi
 
@@ -66,6 +70,32 @@ Il est normal que les tests échouent tant que `NotImplementedError` est levée.
 Ces dossiers commencent par `py` et non par `ex` : l'espace de travail Cargo prend tout dossier `ex*` pour un paquet Rust. Ils restent aussi hors de `risk-engine/` : `scripts/check.sh` ne les lance pas, et ton code n'entre pas dans le moteur.
 
 Tes modules Python complétés sont des réponses, au même titre que les fichiers `src/lib.rs` : les règles de la section « Tes réponses » s'appliquent à eux.
+
+## Exercices TypeScript (à partir du 14)
+
+Chaque exercice TypeScript tient dans son dossier : un fichier `.ts` à compléter, ses tests et son énoncé. Il suffit de Node 22.18 ou plus récent, qui lit le TypeScript directement : aucune installation, aucun paquet, aucune compilation.
+
+1. Ouvre le `README.md` de l'exercice.
+2. Écris ta réponse dans le fichier `.ts` qui ne finit pas par `.test.ts` (par exemple `parse-amount.ts`), à la place de `throw new Error("write your answer here")`. Ne modifie pas le fichier de tests.
+3. Lance les tests depuis la racine du dépôt (remplace le chemin) :
+
+```bash
+node --test exercises/ts14-parse-amount/parse-amount.test.ts
+```
+
+4. Pour lancer tous les exercices TypeScript (garde les guillemets) :
+
+```bash
+node --test "exercises/ts*/*.test.ts"
+```
+
+5. Quand tout passe, coche la case : `[x]`.
+
+Il est normal que les tests échouent tant que l'erreur `write your answer here` est levée. Node retire les types sans les vérifier : des tests réussis ne prouvent pas que les types sont justes.
+
+Ces dossiers commencent par `ts` pour la même raison que les dossiers `py`. Ils restent hors de `app/` : les vérifications de l'application ne les lancent pas.
+
+Tes fichiers TypeScript complétés sont aussi des réponses : les règles de la section « Tes réponses » s'appliquent à eux.
 
 ## Correction (sur demande)
 

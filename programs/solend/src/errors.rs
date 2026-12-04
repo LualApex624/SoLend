@@ -83,6 +83,8 @@ pub enum SolendError {
     ThresholdDecreaseTooLarge,
     #[msg("The liquidation threshold was lowered less than an hour ago")]
     ThresholdCooldownActive,
+    #[msg("This repayment would leave a crumb of collateral under an unpayable debt")]
+    DustCollateralRemaining,
 }
 
 /// Turns a math failure into the program error.
@@ -102,6 +104,7 @@ pub(crate) fn quote_error(error: QuoteError) -> Error {
         QuoteError::PositionHealthy => error!(SolendError::PositionHealthy),
         QuoteError::NothingToLiquidate => error!(SolendError::NothingToLiquidate),
         QuoteError::DustDebtRemaining => error!(SolendError::DustDebtRemaining),
+        QuoteError::DustCollateralRemaining => error!(SolendError::DustCollateralRemaining),
         QuoteError::Math(_) => error!(SolendError::MathOverflow),
     }
 }
