@@ -74,6 +74,16 @@ All checks required before a merge:
 ./scripts/check.sh
 ```
 
+Dependency advisories and test coverage have their own scripts, which need `cargo-audit` 0.23.0, `cargo-llvm-cov` 0.9.3 and [`risk-engine/requirements-checks.txt`](risk-engine/requirements-checks.txt):
+
+```bash
+./scripts/audit.sh
+```
+
+```bash
+./scripts/coverage.sh
+```
+
 Program tests run in process with LiteSVM. Browser tests (`pnpm --dir app e2e`) use a throwaway validator on this machine. No transaction is sent to a public network.
 
 ## Devnet

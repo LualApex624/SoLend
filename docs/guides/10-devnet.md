@@ -215,7 +215,7 @@ Pour ce guide, sur une copie du tag : 171 tests web et 173 tests Rust passent, c
 
 ### Ce qu'aucun test web ne détecte
 
-> **Mise à jour après le tag.** `app/tests/ops-guards.test.ts` couvre maintenant les quatre premières lignes du tableau ci dessous, le choix du signataire, `minimumDebt` et la lecture du minimum accepté. Les vues et la ligne de commande `main.ts` restent sans test.
+> **Mise à jour après le tag.** `app/tests/ops-guards.test.ts` couvre maintenant les quatre premières lignes du tableau ci dessous, le choix du signataire, `minimumDebt` et la lecture du minimum accepté. Les vues et la ligne de commande `main.ts` restaient alors sans test. Depuis, les commandes sont passées dans `app/scripts/ops/cli.ts`, testées par `app/tests/ops-cli.test.ts` et `app/e2e/cli.spec.ts`, et `app/e2e/minimum.spec.ts` couvre le minimum accepté dans les vues.
 
 Chaque erreur ci dessous a été introduite : **les 171 tests web passaient toujours**.
 
