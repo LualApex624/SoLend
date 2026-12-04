@@ -133,9 +133,12 @@ Les deux transferts sont dans la même transaction : le liquidateur ne peut pas 
 sequenceDiagram
     participant E as Moteur Python
     actor R as Responsable du risque
+    participant A as Commande apply
     participant S as Programme solend
-    E->>R: fichier de proposition
+    E->>R: rapport et fichier de proposition
     R->>R: relire et décider
+    R->>A: proposition et configuration actuelle
+    A-->>R: configuration suivante ou erreur nommée
     R->>S: update_risk_config(config) signé
     S->>S: vérifier le rôle
     S->>S: vérifier les bornes
@@ -148,6 +151,6 @@ sequenceDiagram
     end
 ```
 
-**Comment le lire.** La première flèche est hors chaîne : un simple fichier.
+**Comment le lire.** Tout ce qui précède `update_risk_config` est hors chaîne : de simples fichiers. La commande `apply` ne signe rien.
 
 La décision reste humaine, et le programme revérifie tout quoi qu'on lui envoie.

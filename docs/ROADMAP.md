@@ -11,7 +11,7 @@
 | 5 | Collatéral et oracle | fait | [disponible](guides/05-collateral-et-oracle.md) | [07](../exercises/ex07-max-borrow/README.md), [08](../exercises/ex08-health-factor/README.md) |
 | 6 | Borrowing | fait | à venir | à venir |
 | 7 | Liquidation | fait | à venir | à venir |
-| 8 | Moteur de risque Python | en cours | à venir | à venir |
+| 8 | Moteur de risque Python | fait | à venir | à venir |
 | 8 bis | Interface web | à faire | à venir | à venir |
 | 9 | Revue de sécurité | à faire | à venir | à venir |
 | 10 | Devnet : vérification, déploiement, documentation | à faire | à venir | à venir |

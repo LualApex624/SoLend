@@ -45,6 +45,16 @@ NO_DNA=1 anchor build
 cargo test
 ```
 
+Risk engine, on synthetic data (details in [`risk-engine/README.md`](risk-engine/README.md)):
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r risk-engine/requirements.txt
+```
+
+```bash
+.venv/bin/pytest -q risk-engine
+```
+
 All checks required before a merge:
 
 ```bash
