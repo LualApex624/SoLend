@@ -4,7 +4,14 @@ SoLend is an educational project. It has **not been audited** and must not hold 
 
 ## What has been checked
 
-The author reviewed the programs, the web app, the risk engine and the build for known Solana pitfalls, and added a test for each defect found and for the main account substitutions. This is **not an independent audit**. Dependency advisories were checked for the web app packages only (`pnpm audit`), not for the Rust or Python ones.
+The author reviewed the programs, the web app, the risk engine and the build for known Solana pitfalls, and added a test for each defect found and for the main account substitutions. This is **not an independent audit**.
+
+`scripts/audit.sh` looks up the dependencies in public advisory databases (`cargo audit`, `pip-audit`, `pnpm audit`). On 2026-12-04:
+
+* Web app and Python: no known vulnerability.
+* Rust: one vulnerability, accepted in `.cargo/audit.toml`. RUSTSEC-2026-0620 concerns the AVX-512 backend of `curve25519-dalek` 4.1.3, which needs an x86_64 build made with a nightly compiler. The programs target SBF, host builds here and in CI use stable, and the Solana crates require the 4.x series.
+* Rust warnings in the program dependencies: `bincode` is unmaintained (Anchor and the Pyth SDK), and `borsh` 0.9.3 is unsound when parsing zero sized types (Pyth SDK), which no account of this protocol holds.
+* Other Rust warnings (`ansi_term`, `derivative`, `libsecp256k1`, `paste`: unmaintained) come in through LiteSVM, used by tests only.
 
 ## Trust assumptions
 

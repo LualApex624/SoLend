@@ -4,7 +4,7 @@ How to put SoLend on Solana Devnet, run its demo market, and stop it.
 
 > **Educational project. Not audited.** Devnet only: its tokens are worth nothing. Never follow these steps against mainnet. The operator commands and the app refuse a mainnet node.
 
-**Status:** this repository records no Devnet deployment yet. The program deploy and upgrade commands were rehearsed on a local validator with throwaway keys. The modules behind the operator commands are tested, one full journey on a local validator among them, while the command line that reads the options has no automated test. None of this has run against Devnet.
+**Status:** this repository records no Devnet deployment yet. The program deploy and upgrade commands were rehearsed on a local validator with throwaway keys. The operator commands, from their options to the files they write, are tested against a local validator. None of this has run against Devnet.
 
 All commands run from the repository root. Every command that signs names its keypair and its network, so your global Solana CLI configuration stays as it is.
 

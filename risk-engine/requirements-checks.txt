@@ -1,0 +1,4 @@
+# Tools of scripts/audit.sh and scripts/coverage.sh, on top of the pinned requirements.
+-r requirements.txt
+pip-audit==2.10.1
+pytest-cov==7.1.0

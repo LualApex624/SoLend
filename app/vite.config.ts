@@ -34,5 +34,14 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), contentPolicy],
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },
-  test: { include: ["tests/**/*.test.ts"], environment: "node" },
+  test: {
+    include: ["tests/**/*.test.ts"],
+    environment: "node",
+    // The views are driven by the browser journeys, which this report does not count.
+    coverage: {
+      include: ["src/**/*.{ts,tsx}", "scripts/ops/**/*.ts"],
+      exclude: ["src/generated/**"],
+      reporter: ["text", "text-summary"],
+    },
+  },
 });

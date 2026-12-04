@@ -65,6 +65,36 @@ Environ 1,48 SOL pour les deux programmes et 0,013 SOL pour le marché. Prévois
 * `cargo-audit` et `pip-audit` ne sont pas installés : dépendances Rust et Python non contrôlées.
 * Aucun test ne vérifie que les vues transmettent le bon minimum aux calculs, ni la ligne de commande `main.ts` (options, écriture des fichiers). Le programme reste l'autorité.
 
+## Contrôles complémentaires (après ton feu vert)
+
+Installés : `cargo-audit` 0.23.0, `cargo-llvm-cov` 0.9.3 avec le composant `llvm-tools-preview`, `pip-audit` 2.10.1, `pytest-cov` 7.1.0, `@vitest/coverage-v8` 5.1.2.
+
+### Dépendances (`./scripts/audit.sh`)
+
+| Périmètre | Résultat |
+|-----------|----------|
+| Web et Python | aucune vulnérabilité connue |
+| Rust | 1 vulnérabilité, acceptée avec sa justification dans `.cargo/audit.toml` : RUSTSEC-2026-0620 (`curve25519-dalek` 4.1.3), limitée aux builds x86_64 compilés en nightly avec AVX-512 |
+| Rust, avertissements | `bincode` non maintenu et `borsh` 0.9.3 (types de taille nulle) viennent des dépendances des programmes ; `ansi_term`, `derivative`, `libsecp256k1` et `paste` ne viennent que de LiteSVM, utilisé par les tests |
+
+### Couverture (`./scripts/coverage.sh`, lignes exécutées par les tests unitaires)
+
+| Périmètre | Lignes |
+|-----------|--------|
+| `crates/solend-math` | 95,9 % |
+| moteur de risque Python (lignes et branches) | 98 % |
+| web, `src` et `scripts/ops` | 47,3 % |
+
+Les programmes tournent dans LiteSVM sous forme de binaires SBF : leur couverture **n'est pas mesurable** avec cet outil. Côté web, les vues et les composants ne sont exécutés que par les parcours navigateur, absents de ce chiffre.
+
+### Tests ajoutés
+
+* La ligne de commande est passée de `main.ts` à `cli.ts` pour pouvoir être testée, sans changement des commandes. Seule différence : une option inconnue donne un message au lieu d'une trace d'erreur.
+* `app/tests/ops-cli.test.ts` (options, refus, lancement du script) et `app/e2e/cli.spec.ts` (fichiers écrits, refus sans confirmation, refus d'une confirmation arrivant par un tube).
+* `app/e2e/minimum.spec.ts` : un pool relève son minimum après un emprunt, les vues Emprunt et Liquidations gardent le minimum accepté. Vérifié en remettant le minimum du pool dans chaque vue : le test échoue dans les deux cas.
+
+Aucun défaut de comportement trouvé par ces tests.
+
 ## Ce qui attend une décision de ta part
 
 1. Le déploiement Devnet : de préférence en lançant toi même les commandes du guide avec ton portefeuille.
