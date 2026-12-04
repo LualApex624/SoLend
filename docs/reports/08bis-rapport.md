@@ -35,13 +35,13 @@ Les motifs interdits par ton cahier des charges (police à mot en italique, surt
 |------------------|----------|------------|
 | `app/src/ui/TransactionForm.tsx:122` | focus du champ à peine visible | contour de 2 px autour du champ |
 | `app/src/ui/TransactionForm.tsx:88` | erreur sans retour au champ | le champ reprend le focus |
-| `app/src/ui/TransactionForm.tsx:126` | champ sans `name` | ajouté (aussi `Liquidations.tsx:253`) |
+| `app/src/ui/TransactionForm.tsx:126` | champ sans `name` | ajouté (aussi `Liquidations.tsx:254`) |
 | `app/src/ui/TransactionForm.tsx:71` | récapitulatif conservé après changement de portefeuille | il disparaît |
 | `app/src/ui/charts/RateCurve.tsx:49` | le graphique bloquait le défilement tactile | `touch-pan-y` |
 | `app/src/ui/charts/PriceRuler.tsx:45` | légende coupée sur deux lignes | libellés raccourcis |
 | `app/src/ui/primitives.tsx:77` | quatre actions mal réparties | grille de deux colonnes |
 | `app/src/ui/views/Risk.tsx:19` | dates brutes | `Intl.DateTimeFormat` |
-| `app/src/ui/views/Liquidations.tsx:42` | apostrophe droite | apostrophe typographique |
+| `app/src/ui/views/Liquidations.tsx:43` | apostrophe droite | apostrophe typographique |
 | `app/src/ui/App.tsx:138` | nom du produit traduisible | `translate="no"` |
 | `app/src/app.css:72` | couleur de surbrillance tactile par défaut | choisie explicitement |
 
