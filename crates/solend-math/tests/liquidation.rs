@@ -210,3 +210,55 @@ fn a_partial_repayment_may_leave_exactly_the_minimum() {
     };
     assert_eq!(quote(&input).map(|q| q.repay), Ok(DEBT - 10 * USDC));
 }
+
+#[test]
+fn a_debt_of_exactly_the_minimum_is_a_small_debt() {
+    // Slightly unhealthy: only the minimum, reached exactly, can open the whole debt.
+    let input = LiquidationInput {
+        min_borrow: DEBT,
+        ..walkthrough(78)
+    };
+    assert_eq!(quote(&input).map(|q| q.repay), Ok(DEBT));
+}
+
+/// 205 USDC against 2.0475 SOL at 100 dollars, with a minimum of 100 USDC.
+fn near_the_minimum(max_repay: u64) -> LiquidationInput {
+    LiquidationInput {
+        debt: 205 * USDC,
+        collateral: 2_047_500_000,
+        threshold_bps: 9_500,
+        min_borrow: 100 * USDC,
+        max_repay,
+        ..walkthrough(100)
+    }
+}
+
+#[test]
+fn the_collateral_left_may_buy_exactly_the_minimum() {
+    // 1.05 SOL stay behind: 105 dollars, which buy 100 USDC of debt after the bonus.
+    assert_eq!(
+        quote(&near_the_minimum(95 * USDC)),
+        quoted(95 * USDC, 997_500_000, 0)
+    );
+    assert_eq!(
+        quote(&near_the_minimum(95 * USDC + 2)),
+        Err(QuoteError::DustCollateralRemaining)
+    );
+}
+
+#[test]
+fn under_the_close_factor_the_largest_offer_can_leave_a_crumb() {
+    // 2.055 SOL: half of the debt may be repaid, but that much leaves too little.
+    let input = LiquidationInput {
+        collateral: 2_055_000_000,
+        ..near_the_minimum(u64::MAX)
+    };
+    assert_eq!(quote(&input), Err(QuoteError::DustCollateralRemaining));
+    // The exact ceiling, which the web app finds by bisection.
+    let offering = |max_repay| quote(&LiquidationInput { max_repay, ..input });
+    assert!(offering(95_714_286).is_ok());
+    assert_eq!(
+        offering(95_714_287),
+        Err(QuoteError::DustCollateralRemaining)
+    );
+}

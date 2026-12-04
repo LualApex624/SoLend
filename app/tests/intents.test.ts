@@ -190,7 +190,7 @@ describe("liquidation", () => {
   it.each([
     [
       { status: "crumb" },
-      "This would leave almost no collateral under a debt it cannot pay. Repay a little more.",
+      "This would leave too little collateral under the remaining debt. Repay a little less.",
     ],
     [{ status: "healthy" }, "This position is healthy."],
     [{ status: "dust" }, "This repayment would leave a debt below the pool minimum."],
