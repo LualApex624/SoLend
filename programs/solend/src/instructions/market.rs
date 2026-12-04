@@ -1,6 +1,10 @@
 use anchor_lang::prelude::*;
 
-use crate::state::{Market, MARKET_SEED};
+use crate::{
+    errors::SolendError,
+    events::{AdminAccepted, AdminProposed, RiskAuthorityUpdated},
+    state::{Market, MARKET_SEED},
+};
 
 #[derive(Accounts)]
 #[instruction(market_id: u16)]
@@ -32,6 +36,50 @@ pub fn initialize_market(
         risk_authority,
         oracle_program,
         bump: ctx.bumps.market,
+    });
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct AdminAction<'info> {
+    pub admin: Signer<'info>,
+    #[account(mut, constraint = market.admin == admin.key() @ SolendError::Unauthorized)]
+    pub market: Account<'info, Market>,
+}
+
+pub fn propose_admin(ctx: Context<AdminAction>, new_admin: Pubkey) -> Result<()> {
+    ctx.accounts.market.pending_admin = new_admin;
+    emit!(AdminProposed {
+        market: ctx.accounts.market.key(),
+        new_admin,
+    });
+    Ok(())
+}
+
+pub fn set_risk_authority(ctx: Context<AdminAction>, new_risk_authority: Pubkey) -> Result<()> {
+    ctx.accounts.market.risk_authority = new_risk_authority;
+    emit!(RiskAuthorityUpdated {
+        market: ctx.accounts.market.key(),
+        risk_authority: new_risk_authority,
+    });
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct AcceptAdmin<'info> {
+    pub new_admin: Signer<'info>,
+    // The default pubkey can never sign, so no proposal means nobody can accept.
+    #[account(mut, constraint = market.pending_admin == new_admin.key() @ SolendError::Unauthorized)]
+    pub market: Account<'info, Market>,
+}
+
+pub fn accept_admin(ctx: Context<AcceptAdmin>) -> Result<()> {
+    let market = &mut ctx.accounts.market;
+    market.admin = market.pending_admin;
+    market.pending_admin = Pubkey::default();
+    emit!(AdminAccepted {
+        market: market.key(),
+        admin: market.admin,
     });
     Ok(())
 }
