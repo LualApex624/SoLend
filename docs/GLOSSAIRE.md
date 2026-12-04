@@ -97,3 +97,7 @@ Les noms entre accents graves sont ceux utilisés dans les diagrammes et dans le
 | Stress test | Simulation d'un choc de prix sur les positions. |
 | Exposition aux liquidations | Valeur de dette qui deviendrait liquidable après un choc. |
 | Proposition de paramètres | Fichier produit par le moteur, relu puis signé par une personne. |
+| Bêta | Mouvement moyen d'un actif quand l'actif de référence bouge de 1. |
+| Quantile à 99 % | Valeur que seulement 1 % des observations dépassent. |
+| Horizon | Durée supposée nécessaire pour liquider, ici 3 jours. |
+| Données synthétiques | Prix inventés par un générateur à graine fixe : ils ne décrivent aucun marché. |

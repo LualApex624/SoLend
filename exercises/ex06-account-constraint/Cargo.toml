@@ -1,0 +1,17 @@
+[package]
+name = "ex06-account-constraint"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+anchor-debug = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = "=1.2.2"
+# Lets program addresses be derived in native tests.
+solana-pubkey = { version = "=3.0.0", features = ["curve25519"] }
+
+[lints.rust]
+unexpected_cfgs = "allow"

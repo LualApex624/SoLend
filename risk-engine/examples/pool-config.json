@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "pools": [
+    {
+      "symbol": "SOL",
+      "ltvBps": 7000,
+      "liquidationThresholdBps": 8000,
+      "liquidationBonusBps": 500,
+      "supplyCap": "1000000000000000",
+      "collateralCap": "1000000000000000",
+      "borrowCap": "1000000000000000",
+      "minBorrow": "100000000",
+      "maxPriceAgeSecs": 60,
+      "maxConfidenceBps": 200
+    },
+    {
+      "symbol": "mSOL",
+      "ltvBps": 6500,
+      "liquidationThresholdBps": 7500,
+      "liquidationBonusBps": 700,
+      "supplyCap": "1000000000000000",
+      "collateralCap": "500000000000000",
+      "borrowCap": "1000000000000000",
+      "minBorrow": "100000000",
+      "maxPriceAgeSecs": 60,
+      "maxConfidenceBps": 200
+    },
+    {
+      "symbol": "USDC",
+      "ltvBps": 0,
+      "liquidationThresholdBps": 0,
+      "liquidationBonusBps": 0,
+      "supplyCap": "1000000000000",
+      "collateralCap": "0",
+      "borrowCap": "1000000000000",
+      "minBorrow": "10000000",
+      "maxPriceAgeSecs": 60,
+      "maxConfidenceBps": 200
+    }
+  ]
+}

@@ -138,6 +138,16 @@ Ces structures ne connaissent aucun compte. On peut donc les tester avec de simp
 
 ```mermaid
 classDiagram
+    class DataSource {
+        +str kind
+        +str description
+    }
+    class MarketData {
+        +DataFrame closes
+        +DataSource source
+        +history(symbol) PriceHistory
+        +latest_prices() dict
+    }
     class PriceHistory {
         +str symbol
         +Series closes
@@ -158,14 +168,17 @@ classDiagram
         +float debt_amount
         +float liquidation_threshold
         +float liquidation_bonus
+        +values(prices) tuple
         +health_factor(prices) float
     }
     class StressScenario {
         +str name
         +dict shocks
+        +apply(prices) dict
     }
     class StressResult {
         +str scenario
+        +dict shocks
         +int liquidatable_positions
         +float debt_at_risk_usd
         +float bad_debt_usd
@@ -178,20 +191,29 @@ classDiagram
         +str rationale
         +validate()
     }
+    class ApplyResult {
+        +dict config
+        +bool complete
+        +list changes
+    }
     class RiskReport {
-        +int version
         +str generated_at
         +DataSource data_source
         +Window window
         +list assets
-        +dict correlations
+        +list symbols
+        +list correlations
+        +str driver
         +list stress_tests
         +to_json() str
     }
+    MarketData *-- DataSource
+    MarketData ..> PriceHistory
     PriceHistory ..> AssetMetrics : analyse
     PositionSnapshot ..> StressResult
     StressScenario ..> StressResult
     AssetMetrics ..> ParameterProposal
+    ParameterProposal ..> ApplyResult : apply_proposal
     RiskReport o-- AssetMetrics
     RiskReport o-- StressResult
 ```

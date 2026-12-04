@@ -13,3 +13,4 @@ Chaque fichier note une décision : le problème, le choix retenu, une explicati
 | [0007](0007-liquidation-and-bad-debt.md) | Close factor à 50 %, 100 % sous HF 0,95, perte constatée immédiatement | acceptée | 2026-12-04 |
 | [0008](0008-governance-and-risk-bounds.md) | Deux rôles et des bornes codées dans le programme | acceptée | 2026-12-04 |
 | [0009](0009-spl-token-only.md) | SPL Token classique uniquement | acceptée | 2026-12-04 |
+| [0010](0010-risk-heuristics.md) | Note de risque et proposition de paramètres par règles lisibles | acceptée | 2026-12-04 |

@@ -1,0 +1,8 @@
+"""Limits enforced by the program. A test compares them with `state/config.rs`."""
+
+BPS = 10_000
+MAX_LTV_BPS = 9_000
+MAX_LIQUIDATION_THRESHOLD_BPS = 9_500
+MAX_LIQUIDATION_BONUS_BPS = 2_000
+MAX_THRESHOLD_DECREASE_BPS = 500
+THRESHOLD_COOLDOWN_SECS = 3_600

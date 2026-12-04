@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "takenAt": "2026-11-30T00:00:00Z",
+  "positions": [
+    {
+      "owner": "sample-bob",
+      "collateralSymbol": "SOL",
+      "collateralAmount": 100,
+      "debtSymbol": "USDC",
+      "debtAmount": 8000,
+      "liquidationThresholdBps": 8000,
+      "liquidationBonusBps": 500
+    },
+    {
+      "owner": "sample-erin",
+      "collateralSymbol": "SOL",
+      "collateralAmount": 250,
+      "debtSymbol": "USDC",
+      "debtAmount": 22000,
+      "liquidationThresholdBps": 8000,
+      "liquidationBonusBps": 500
+    },
+    {
+      "owner": "sample-frank",
+      "collateralSymbol": "SOL",
+      "collateralAmount": 40,
+      "debtSymbol": "USDC",
+      "debtAmount": 1500,
+      "liquidationThresholdBps": 8000,
+      "liquidationBonusBps": 500
+    },
+    {
+      "owner": "sample-grace",
+      "collateralSymbol": "mSOL",
+      "collateralAmount": 80,
+      "debtSymbol": "USDC",
+      "debtAmount": 9000,
+      "liquidationThresholdBps": 7500,
+      "liquidationBonusBps": 700
+    },
+    {
+      "owner": "sample-heidi",
+      "collateralSymbol": "mSOL",
+      "collateralAmount": 30,
+      "debtSymbol": "USDC",
+      "debtAmount": 900,
+      "liquidationThresholdBps": 7500,
+      "liquidationBonusBps": 700
+    },
+    {
+      "owner": "sample-ivan",
+      "collateralSymbol": "SOL",
+      "collateralAmount": 15,
+      "debtSymbol": "USDC",
+      "debtAmount": 1550,
+      "liquidationThresholdBps": 8000,
+      "liquidationBonusBps": 500
+    }
+  ]
+}

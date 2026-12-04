@@ -57,7 +57,10 @@ flowchart TD
     ENG -->|rapport JSON| REP[("risk-report.json")]
     ENG -->|proposition JSON| PRO[("risk-proposal.json")]
     REP --> APP(["P1 : Application web"])
-    PRO --> REV(["P4 : Relecture et signature humaine"])
+    PRO --> CMD(["P5 : Commande apply"])
+    CONF[("pool-config.json")] --> CMD
+    ACC -->|export en lecture seule| CONF
+    CMD -->|configuration suivante| REV(["P4 : Relecture et signature humaine"])
     REV -->|update_risk_config| PRG(["P2 : Programme solend"])
     PRG --> ACC
 ```
