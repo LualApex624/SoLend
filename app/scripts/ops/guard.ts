@@ -3,9 +3,20 @@
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 
-import { createKeyPairSignerFromBytes, createSolanaRpc, type KeyPairSigner } from "@solana/kit";
+import {
+  createKeyPairSignerFromBytes,
+  createNoopSigner,
+  createSolanaRpc,
+  isAddress,
+  type KeyPairSigner,
+} from "@solana/kit";
 
-import { assertAllowedGenesis, parseDeployment, type Deployment } from "../../src/config/deployment.ts";
+import {
+  assertAllowedGenesis,
+  parseDeployment,
+  type Cluster,
+  type Deployment,
+} from "../../src/config/deployment.ts";
 
 /** Reads a deployment file and refuses a node that does not serve the cluster it names. */
 export async function connect(file: string) {
@@ -54,3 +65,18 @@ export const askAtTerminal: Confirm = async (cluster) => {
     reader.close();
   }
 };
+
+export function parseCluster(value: string): Cluster {
+  if (value !== "devnet" && value !== "localnet") throw new Error("--cluster takes devnet or localnet.");
+  return value;
+}
+
+/** A key file signs. An address alone only rehearses: nothing it names can be sent. */
+export async function chooseSigner(input: { keypair?: string; authority?: string; send: boolean }) {
+  if (input.keypair) return loadSigner(input.keypair);
+  if (input.send) throw new Error("--send needs --keypair.");
+  if (!input.authority || !isAddress(input.authority)) {
+    throw new Error("Name the signer: --keypair <file>, or --authority <address> for a dry run.");
+  }
+  return createNoopSigner(input.authority);
+}

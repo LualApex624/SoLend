@@ -4,17 +4,18 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { createNoopSigner, fetchEncodedAccount, isAddress, isSolanaError, type Address } from "@solana/kit";
+import { fetchEncodedAccount, isAddress, isSolanaError, type Address } from "@solana/kit";
 
 import { explainError } from "../../src/chain/errors.ts";
 import { fetchMarket } from "../../src/chain/market.ts";
 import { fetchBorrowRecords } from "../../src/chain/positions.ts";
-import { parseDeployment, type Cluster, type Deployment } from "../../src/config/deployment.ts";
+import { parseDeployment, type Deployment } from "../../src/config/deployment.ts";
 import { getSetPauseInstruction, getUpdateRiskConfigInstruction } from "../../src/generated/solend/index.ts";
 import { poolConfigOf, positionsOf } from "./exports.ts";
-import { askAtTerminal, checkedRpc, connect, loadSigner } from "./guard.ts";
+import { askAtTerminal, checkedRpc, chooseSigner, connect, parseCluster } from "./guard.ts";
 import { planMarket, priceStep, tokenStep } from "./market.ts";
 import { blockedBy, planPause } from "./pause.ts";
+import { parseInterval, republish } from "./prices.ts";
 import { planRiskUpdates } from "./risk.ts";
 import { execute, type Step } from "./run.ts";
 
@@ -25,7 +26,7 @@ const USAGE = `Usage: pnpm ops <command> [options]
   pause          --deployment <file> --block <all|none|deposit,collateral,borrow> [--pool <name>]
   create-market  --cluster <devnet|localnet> --out <deployment file> [--market-id <n>]
                  [--rpc <url>] [--ws <url>]
-  prices         --deployment <file> [--set <pool>=<dollars>] [--every <seconds>]
+  prices         --deployment <file> [--set <pool>=<dollars>] [--every <30 to 240 seconds>]
   give-tokens    --deployment <file> --to <wallet address>
 
 Every command but export builds transactions. Name who signs them:
@@ -35,8 +36,6 @@ Every command but export builds transactions. Name who signs them:
 
 const DEVNET = { rpc: "https://api.devnet.solana.com", ws: "wss://api.devnet.solana.com" };
 const LOCAL = { rpc: "http://127.0.0.1:8899", ws: "ws://127.0.0.1:8900" };
-// Pools refuse prices older than five minutes at most, a loop faster than this only costs fees.
-const MIN_PRICE_INTERVAL = 30;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -68,17 +67,18 @@ function need(name: keyof typeof values): string {
   return value;
 }
 
-function walletAddress(name: "authority" | "to"): Address {
+function walletAddress(name: "to"): Address {
   const value = need(name);
   if (!isAddress(value)) throw new Error(`--${name} must be an address.`);
   return value;
 }
 
-async function signer() {
-  if (values.keypair) return loadSigner(path(values.keypair));
-  if (values.send) throw new Error("--send needs --keypair.");
-  return createNoopSigner(walletAddress("authority"));
-}
+const signer = () =>
+  chooseSigner({
+    keypair: values.keypair && path(values.keypair),
+    authority: values.authority,
+    send: values.send,
+  });
 
 async function open() {
   const { deployment, rpc } = await connect(path(need("deployment")));
@@ -171,7 +171,7 @@ const commands: Record<string, () => Promise<void>> = {
   },
 
   async "create-market"() {
-    const cluster = need("cluster") as Cluster;
+    const cluster = parseCluster(need("cluster"));
     const defaults = cluster === "devnet" ? DEVNET : LOCAL;
     const out = path(need("out"));
     const marketId = Number(values["market-id"]);
@@ -203,31 +203,31 @@ const commands: Record<string, () => Promise<void>> = {
         return [symbol, Number(usd)];
       }),
     );
-    const seconds = values.every === undefined ? null : Number(values.every);
-    if (seconds !== null && !(seconds >= MIN_PRICE_INTERVAL)) {
-      throw new Error(`--every takes at least ${MIN_PRICE_INTERVAL} seconds.`);
-    }
+    const seconds = values.every === undefined ? null : parseInterval(values.every);
     const by = await signer();
     if (seconds !== null) {
       console.log(`Confirming also lets this key republish these prices every ${seconds} seconds until Ctrl+C.`);
     }
     const sent = await run({ deployment, rpc }, by, [await priceStep(by, market, changes)], true);
     if (seconds === null || sent.length === 0) return;
-    for (;;) {
-      await new Promise((done) => setTimeout(done, seconds * 1000));
+    await republish({
+      wait: () => new Promise((done) => setTimeout(done, seconds * 1000)),
       // The confirmation above covers this loop, which only republishes what is on chain.
-      const step = await priceStep(by, await fetchMarket(rpc, deployment), new Map());
-      await execute({
-        deployment,
-        rpc,
-        signer: by,
-        steps: [step],
-        independent: true,
-        send: true,
-        confirm: async () => true,
-        log: console.log,
-      }).catch((error: unknown) => console.error(`Price refresh failed: ${explainError(error)}`));
-    }
+      refresh: async () => {
+        const step = await priceStep(by, await fetchMarket(rpc, deployment), new Map());
+        await execute({
+          deployment,
+          rpc,
+          signer: by,
+          steps: [step],
+          independent: true,
+          send: true,
+          confirm: async () => true,
+          log: console.log,
+        });
+      },
+      report: (line) => console.error(line),
+    });
   },
 
   async "give-tokens"() {
