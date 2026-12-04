@@ -35,7 +35,8 @@ def test_only_the_three_proposed_parameters_change():
 
     after = apply_proposal(before, proposal(), now=NOW)
 
-    assert after.config["pools"][0] == config(ltvBps=6700, liquidationThresholdBps=7700)["pools"][0]
+    expected = config(ltvBps=6700, liquidationThresholdBps=7700, lastThresholdDecreaseAt=NOW)
+    assert after.config == expected
     assert before == untouched
     assert after.complete
 
@@ -86,3 +87,30 @@ def test_a_config_outside_its_schema_is_refused():
 
     with pytest.raises(ApplyError, match="pool config"):
         apply_proposal(broken, proposal(), now=NOW)
+
+
+def test_a_decrease_is_dated_so_a_rerun_on_its_own_output_waits():
+    first = apply_proposal(config(), proposal(ltv=5000, threshold=6000), now=NOW, step=True)
+
+    with pytest.raises(ApplyError, match="ThresholdCooldownActive"):
+        apply_proposal(first.config, proposal(ltv=5000, threshold=6000), now=NOW + 60, step=True)
+
+
+def test_an_increase_leaves_no_date():
+    after = apply_proposal(config(), proposal(ltv=7500, threshold=8500), now=NOW)
+
+    assert "lastThresholdDecreaseAt" not in after.config["pools"][0]
+    assert after.liquidatable_below is None
+
+
+def test_a_decrease_says_which_healthy_positions_it_opens_to_liquidation():
+    after = apply_proposal(config(), proposal(), now=NOW)
+
+    # A health factor is proportional to the threshold.
+    assert after.liquidatable_below == pytest.approx(8000 / 7700)
+
+
+@pytest.mark.parametrize(("field", "value"), [("maxPriceAgeSecs", 29), ("maxConfidenceBps", 49)])
+def test_price_filters_below_the_program_floors_are_refused(field, value):
+    with pytest.raises(ApplyError, match=field):
+        apply_proposal(config(**{field: value}), proposal(), now=NOW)

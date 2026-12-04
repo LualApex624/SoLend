@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import sys
 import time
 from datetime import UTC, datetime
@@ -121,10 +122,21 @@ def run_apply(args: argparse.Namespace) -> None:
     print(f"{args.symbol}: {entry['rationale']}")
     for field, before, after in result.changes:
         print(f"  {field}: {before} to {after}")
+    if result.liquidatable_below is not None:
+        print(liquidation_warning(result.liquidatable_below))
     if not result.complete:
         print("This is one step towards the proposed threshold. Run again after one hour.")
     print(f"Written to {args.out}. Nothing was signed or sent.")
     print("The risk authority reviews this file and signs update_risk_config separately.")
+
+
+def liquidation_warning(reach: float) -> str:
+    if math.isinf(reach):
+        return "Warning: once signed, every open debt on this collateral becomes liquidatable."
+    return (
+        f"Warning: once signed, any position with a health factor under {reach:.4f} today "
+        "becomes liquidatable."
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

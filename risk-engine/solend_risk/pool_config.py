@@ -1,6 +1,7 @@
 """Merges a reviewed proposal into the current pool configuration. Signs nothing."""
 
 import copy
+import math
 from dataclasses import dataclass, replace
 
 from solend_risk import bounds
@@ -24,6 +25,8 @@ class ApplyResult:
     # False when the threshold only moved part of the way.
     complete: bool
     changes: list[tuple[str, int, int]]
+    # Positions with a health factor under this today fall below 1 under the new threshold.
+    liquidatable_below: float | None
 
 
 def apply_proposal(
@@ -45,8 +48,14 @@ def apply_proposal(
         merged = replace(merged, liquidation_bonus_bps=pool["liquidationBonusBps"])
     _check(merged)
     changes = [(key, pool[key], getattr(merged, name)) for key, name in FIELDS.items()]
+    current = pool["liquidationThresholdBps"]
     pool.update({key: after for key, _, after in changes})
-    return ApplyResult(updated, complete, changes)
+    reach = None
+    if target < current:
+        # Dates this file only; the program keeps its own clock, started when it is signed.
+        pool["lastThresholdDecreaseAt"] = now
+        reach = current / target if target else math.inf
+    return ApplyResult(updated, complete, changes, reach)
 
 
 def _check(proposal: ParameterProposal) -> None:

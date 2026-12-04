@@ -138,7 +138,7 @@ def test_a_malformed_snapshot_is_refused(tmp_path, content):
         load_snapshot(path)
 
 
-@pytest.mark.parametrize("literal", ["NaN", "Infinity", "1e999"])
+@pytest.mark.parametrize("literal", ["NaN", "Infinity", "1e999", "1" + "0" * 400])
 def test_an_amount_that_is_not_a_finite_number_is_refused(tmp_path, literal):
     path = tmp_path / "positions.json"
     path.write_text(json.dumps(snapshot(debtAmount=8000)).replace("8000,", f"{literal},", 1))
