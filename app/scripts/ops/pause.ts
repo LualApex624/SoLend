@@ -24,7 +24,9 @@ export function blockedBy(flags: number): string {
 /** The instruction replaces all the flags of a pool, so `block` is the whole wanted state. */
 export function planPause(market: MarketSnapshot, input: { block: string; pool?: string }): PauseChange[] {
   const after = parseFlags(input.block);
-  const pools = market.pools.filter((pool) => !input.pool || pool.config.symbol === input.pool);
+  const pools = market.pools.filter(
+    (pool) => input.pool === undefined || pool.config.symbol === input.pool,
+  );
   if (pools.length === 0) throw new Error(`The market has no pool named ${input.pool}.`);
   return pools
     .filter((pool) => pool.data.paused !== after)

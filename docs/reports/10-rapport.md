@@ -20,13 +20,28 @@ Signalés par le sous-agent qui préparait les exercices de la phase 9.
 
 Des tests couvrent aussi les deux bornes de la liquidation (vérifiées en introduisant l'erreur) et le refus avant diffusion.
 
+## Corrections après la relecture
+
+Le sous-agent qui rédigeait le guide 10 a signalé ces défauts. Chaque défaut de comportement a été reproduit par un test avant d'être corrigé (pour la boucle, après l'avoir déplacée telle quelle dans un module).
+
+| Gravité | Défaut | Correction |
+|---------|--------|------------|
+| Moyenne | Une seule lecture ratée arrêtait `prices --every`, et les prix périmaient en cinq minutes | la lecture est dans la partie protégée de la boucle |
+| Moyenne | `--every` sans plafond : au delà de 300 s les prix périmaient, et une valeur énorme faisait envoyer en rafale | entre 30 et 240 secondes |
+| Moyenne | `pause --pool ""` visait tous les pools, reprise comprise | un nom vide n'est plus un nom absent |
+| Faible | `risk-update` acceptait une autre `version` et un pool en double | refus expliqués |
+| Faible | Un `--cluster` inconnu n'était refusé qu'après lecture de la clé | refusé en premier |
+| Faible | Le commentaire de la marge de liquidation promettait plus qu'elle n'absorbe | commentaire corrigé, comportement inchangé |
+
+Des tests couvrent aussi le choix du signataire, l'exigence d'un terminal, le contrôle de genèse face à un faux nœud local, l'arrêt après un envoi incertain et la lecture du minimum accepté.
+
 ## Tests
 
 | Commande | Résultat |
 |----------|----------|
 | `./scripts/check.sh` (format, clippy sans avertissement, `anchor build`, tests Rust) | réussi, 173 tests Rust |
 | ruff et pytest | réussis, 110 tests Python |
-| lint, typecheck, tests et build web | réussis, 171 tests |
+| lint, typecheck, tests et build web | réussis, 197 tests |
 | `pnpm --dir app e2e` (Chromium, validateur local) | 10 parcours sur 10 |
 | `pnpm audit` | aucune vulnérabilité connue |
 | recherche de secrets dans tout l'historique Git | aucun trouvé |
@@ -48,7 +63,7 @@ Environ 1,48 SOL pour les deux programmes et 0,013 SOL pour le marché. Prévois
 * Aucun portefeuille d'extension réel. La CI n'a jamais tourné (aucun dépôt distant).
 * La couverture de tests n'est pas mesurée, aucun outil n'est installé.
 * `cargo-audit` et `pip-audit` ne sont pas installés : dépendances Rust et Python non contrôlées.
-* Dans l'application, aucun test ne vérifie que les vues transmettent le bon minimum aux calculs. Le programme reste l'autorité.
+* Aucun test ne vérifie que les vues transmettent le bon minimum aux calculs, ni la ligne de commande `main.ts` (options, écriture des fichiers). Le programme reste l'autorité.
 
 ## Ce qui attend une décision de ta part
 

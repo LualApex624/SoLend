@@ -3,7 +3,11 @@ import { BPS, min, mulDiv, U64_MAX, WAD } from "./fixed.ts";
 import { amountWorth, healthFactor, value, type Asset } from "./health.ts";
 
 const CLOSE_FACTOR_BPS = 5_000n;
-/** Room for the price to move between a computed offer and its execution. */
+/**
+ * Taken off a computed offer, so that a small fall of the collateral price does not turn
+ * it into a crumb before it executes. The fall it absorbs is under this same share, about
+ * half of it when half the collateral is seized. A refused offer only has to be quoted again.
+ */
 const OFFER_MARGIN_BPS = 50n;
 /** Below this health factor the whole debt may be repaid. */
 export const FULL_LIQUIDATION_HEALTH = (WAD / 100n) * 95n;

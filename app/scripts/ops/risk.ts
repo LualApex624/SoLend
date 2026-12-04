@@ -27,8 +27,13 @@ export interface RiskUpdate {
 
 /** The program checks bounds and cooldowns itself: this only reads the file faithfully. */
 export function planRiskUpdates(market: MarketSnapshot, file: unknown): RiskUpdate[] {
-  const entries = (file as { version?: unknown; pools?: unknown }).pools;
-  if (!Array.isArray(entries)) throw new Error("The file is not a pool configuration.");
+  const { version, pools: entries } = file as { version?: unknown; pools?: unknown };
+  if (version !== 1 || !Array.isArray(entries)) {
+    throw new Error("The file is not a pool configuration of version 1.");
+  }
+  const symbols = entries.map((entry: PoolConfigEntry) => entry.symbol);
+  const repeated = symbols.find((symbol, index) => symbols.indexOf(symbol) !== index);
+  if (repeated !== undefined) throw new Error(`The file lists ${repeated} more than once.`);
   const current = poolConfigOf(market).pools;
   return entries.flatMap((entry: PoolConfigEntry) => {
     const index = current.findIndex((pool) => pool.symbol === entry.symbol);
