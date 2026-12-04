@@ -144,14 +144,17 @@ sequenceDiagram
     N-->>A: résultat et unités de calcul
     A-->>U: récapitulatif à relire
     U->>A: signer et envoyer
+    A->>N: simuler à nouveau pour fixer la limite de calcul
+    N->>S: exécution à blanc
+    N-->>A: unités de calcul
     A->>W: demande de signature
     W-->>A: transaction signée
     A->>N: envoyer la transaction
     N->>S: exécution
-    A-->>U: confirmation ou explication de l'erreur
+    A-->>U: confirmation, explication de l'erreur ou signature à vérifier
 ```
 
-**Comment le lire.** Deux passages par le programme : une répétition à blanc, puis l'exécution après signature.
+**Comment le lire.** Trois passages par le programme : une répétition à blanc avant le récapitulatif, une seconde au moment d'envoyer, puis l'exécution après signature. Seule la dernière change des comptes.
 
 Les contrôles de l'application évitent des signatures inutiles. Ils ne protègent rien : seul le programme fait autorité.
 

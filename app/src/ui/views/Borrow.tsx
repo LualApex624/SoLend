@@ -170,6 +170,7 @@ function Position({
   const limits = assess(market, record, SIGNING_MARGIN);
   const accrued = poolFigures(debt, market.now + SIGNING_MARGIN).state;
   const owed = debtAmount(record.scaledDebt, accrued.borrowIndex);
+  const owedNow = debtAmount(record.scaledDebt, poolFigures(debt, market.now).state.borrowIndex);
   const owes = record.scaledDebt > 0n;
   const free = owes ? (limits?.withdrawableCollateral ?? 0n) : record.collateralAmount;
 
@@ -288,6 +289,7 @@ function Position({
             preview={(text) => {
               const check = checkRepay({
                 debt: owed,
+                debtNow: owedNow,
                 minBorrow: accrued.risk.minBorrow,
                 token: debtToken,
                 wallet: walletOf(debt),

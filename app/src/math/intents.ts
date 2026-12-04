@@ -148,13 +148,16 @@ export function checkBorrow(input: {
 }
 
 export function checkRepay(input: {
+  /** Debt expected by the time of execution: reaching it repays everything. */
   debt: bigint;
+  /** Debt as it is now: the least a partial repayment may find. */
+  debtNow: bigint;
   minBorrow: bigint;
   token: Token;
   wallet: bigint;
   text: string;
 }): Check<{ amount: bigint; clears: boolean }> {
-  const { debt, minBorrow, token, wallet, text } = input;
+  const { debt, debtNow, minBorrow, token, wallet, text } = input;
   if (debt === 0n) return refuse("This position has no debt.");
   const parsed = parseAmount(text, token.decimals);
   if (!parsed.ok) return parsed;
@@ -162,7 +165,7 @@ export function checkRepay(input: {
   const needed = clears ? debt : parsed.amount;
   if (needed > wallet) return refuse(`You only hold ${describeAmount(wallet, token)}.`);
   // A debt already under the minimum, after it was raised, stays free to shrink.
-  if (!clears && debt >= minBorrow && debt - parsed.amount < minBorrow) {
+  if (!clears && debtNow >= minBorrow && debtNow - parsed.amount < minBorrow) {
     return refuse(
       `This would leave less than ${describeAmount(minBorrow, token)} of debt. Repay less, or everything.`,
     );

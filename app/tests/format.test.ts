@@ -18,6 +18,10 @@ describe("parsing an amount", () => {
     [" 12.5 ", 6, 12_500_000n],
     [".5", 6, 500_000n],
     ["7.", 6, 7_000_000n],
+    // Both lose a unit when they go through a floating point number.
+    ["8.2", 6, 8_200_000n],
+    ["9007199.254740993", 9, 9_007_199_254_740_993n],
+    ["18446744073709.551615", 6, 18_446_744_073_709_551_615n],
   ])("reads %j", (text, decimals, expected) => {
     expect(parseAmount(text, decimals)).toEqual({ ok: true, amount: expected });
   });

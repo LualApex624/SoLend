@@ -1,13 +1,18 @@
 // Every failure the user can meet becomes a sentence that says what to do.
 import {
+  createFailedToSendTransactionError,
+  failedSingleTransactionPlanResult,
   SOLANA_ERROR__INSTRUCTION_ERROR__COMPUTATIONAL_BUDGET_EXCEEDED,
   SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
   SolanaError,
+  type Signature,
+  type TransactionMessage,
+  type TransactionMessageWithFeePayer,
 } from "@solana/kit";
 import { describe, expect, it } from "vitest";
 
 import { AppError } from "../src/appError.ts";
-import { explainError } from "../src/chain/errors.ts";
+import { explainError, unsettledSignature } from "../src/chain/errors.ts";
 
 const programError = (code: number) =>
   new Error("Transaction failed", {
@@ -28,8 +33,11 @@ describe("error explanation", () => {
     );
   });
 
-  it("recognises a token balance that is too small", () => {
-    expect(explainError(programError(1))).toBe("Your token balance is too small for this amount.");
+  // The token program and the system program both use code 1 for a missing amount.
+  it("recognises a balance that is too small, whether in tokens or in SOL", () => {
+    expect(explainError(programError(1))).toBe(
+      "A balance is too small for this: check your tokens, and your SOL if it opens an account.",
+    );
   });
 
   it("recognises a refused signature", () => {
@@ -71,5 +79,33 @@ describe("error explanation", () => {
 
     expect(message.startsWith("The request failed: xxx")).toBe(true);
     expect(message.length).toBeLessThan(260);
+  });
+});
+
+describe("a send that ends in an error", () => {
+  const signature = "5".repeat(88) as Signature;
+  const message = { instructions: [] } as unknown as TransactionMessage &
+    TransactionMessageWithFeePayer;
+  const failure = (cause: Error, context: { signature?: Signature }) =>
+    createFailedToSendTransactionError(failedSingleTransactionPlanResult(message, cause, context));
+
+  it("keeps the signature of a transaction that may still land", () => {
+    const error = failure(new Error("block height exceeded"), { signature });
+
+    expect(unsettledSignature(error)).toBe(signature);
+  });
+
+  it("has nothing to follow when nothing was signed", () => {
+    expect(unsettledSignature(failure(new Error("User rejected the request."), {}))).toBeNull();
+    expect(unsettledSignature(new Error("block height exceeded"))).toBeNull();
+  });
+
+  it("has nothing to follow when the program refused the transaction", () => {
+    const refusal = new SolanaError(SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM, {
+      code: 6023,
+      index: 0,
+    });
+
+    expect(unsettledSignature(failure(refusal, { signature }))).toBeNull();
   });
 });

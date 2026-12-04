@@ -4,8 +4,10 @@ import { createHash } from "node:crypto";
 import { getAddressDecoder } from "@solana/kit";
 import { describe, expect, it } from "vitest";
 
+import { programData } from "../src/chain/market.ts";
 import { decodeClockTime, decodePriceUpdate } from "../src/chain/oracleAccount.ts";
 import { assertAllowedGenesis, parseDeployment } from "../src/config/deployment.ts";
+import { SOLEND_PROGRAM_ADDRESS } from "../src/generated/solend/index.ts";
 
 const addressOf = (byte: number) => getAddressDecoder().decode(new Uint8Array(32).fill(byte));
 
@@ -111,5 +113,29 @@ describe("clock", () => {
     data.writeBigInt64LE(1_700_000_000n, 32);
 
     expect(decodeClockTime(new Uint8Array(data))).toBe(1_700_000_000n);
+  });
+});
+
+describe("an account read from the network", () => {
+  const discriminator = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
+  const account = {
+    exists: true,
+    address: addressOf(1),
+    programAddress: SOLEND_PROGRAM_ADDRESS,
+    data: new Uint8Array([...discriminator, 9]),
+  } as never as Parameters<typeof programData>[0] & object;
+
+  it("is read when the lending program owns it and its type matches", () => {
+    expect(programData(account, discriminator, "market")).toHaveLength(9);
+  });
+
+  it.each([
+    ["another program owns it", { programAddress: addressOf(9) }],
+    ["its type differs", { data: new Uint8Array(9) }],
+    ["it does not exist", { exists: false }],
+  ])("is refused when %s", (_label, change) => {
+    const forged = { ...account, ...change } as typeof account;
+
+    expect(() => programData(forged, discriminator, "market")).toThrow(/market account/);
   });
 });
