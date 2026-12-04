@@ -3,12 +3,11 @@
 mod common;
 
 use common::{
-    assert_error, instruction,
+    assert_error,
     protocol::{sol_config, PoolKeys, Protocol},
 };
 use litesvm::types::TransactionResult;
 use solana_keypair::Keypair;
-use solana_signer::Signer;
 use solend::state::RiskConfig;
 
 fn setup() -> (Protocol, PoolKeys, Keypair) {
@@ -24,16 +23,7 @@ fn update(
     config: RiskConfig,
     signer: &Keypair,
 ) -> TransactionResult {
-    let ix = instruction(
-        solend::ID,
-        solend::accounts::UpdateRiskConfig {
-            authority: signer.pubkey(),
-            market: protocol.market,
-            pool: keys.pool,
-        },
-        solend::instruction::UpdateRiskConfig { risk: config },
-    );
-    protocol.env.send(&[ix], &[signer])
+    protocol.update_risk(keys, config, signer)
 }
 
 fn limits(ltv_bps: u16, liquidation_threshold_bps: u16) -> RiskConfig {
@@ -104,4 +94,21 @@ fn raising_a_threshold_is_not_throttled() {
     update(&mut protocol, &sol, limits(8_000, 9_000), &risk).unwrap();
 
     assert_eq!(protocol.pool(&sol).risk.liquidation_threshold_bps, 9_000);
+}
+
+#[test]
+fn price_filters_cannot_be_tightened_until_no_price_passes() {
+    let (mut protocol, sol, risk) = setup();
+    let filters = |max_price_age_secs, max_confidence_bps| RiskConfig {
+        max_price_age_secs,
+        max_confidence_bps,
+        ..sol_config().risk
+    };
+
+    for refused in [filters(29, 200), filters(60, 49)] {
+        let result = update(&mut protocol, &sol, refused, &risk);
+        assert_error(result, "InvalidRiskConfig");
+    }
+
+    update(&mut protocol, &sol, filters(30, 50), &risk).unwrap();
 }

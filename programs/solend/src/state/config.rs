@@ -8,7 +8,10 @@ use crate::{errors::SolendError, state::Pool};
 pub const MAX_LTV_BPS: u16 = 9_000;
 pub const MAX_LIQUIDATION_THRESHOLD_BPS: u16 = 9_500;
 pub const MAX_LIQUIDATION_BONUS_BPS: u16 = 2_000;
+// Floors too: a filter that no price passes would also stop liquidations.
+pub const MIN_PRICE_AGE_SECS: u32 = 30;
 pub const MAX_PRICE_AGE_SECS: u32 = 300;
+pub const MIN_CONFIDENCE_BPS: u16 = 50;
 pub const MAX_CONFIDENCE_BPS: u16 = 500;
 pub const MIN_KINK_BPS: u16 = 100;
 pub const MAX_KINK_BPS: u16 = 9_900;
@@ -53,8 +56,8 @@ impl RiskConfig {
         let seized_weight = u128::from(threshold) * (BPS + u128::from(self.liquidation_bonus_bps));
         require!(seized_weight < BPS * BPS, SolendError::InvalidRiskConfig);
         require!(
-            (1..=MAX_PRICE_AGE_SECS).contains(&self.max_price_age_secs)
-                && (1..=MAX_CONFIDENCE_BPS).contains(&self.max_confidence_bps),
+            (MIN_PRICE_AGE_SECS..=MAX_PRICE_AGE_SECS).contains(&self.max_price_age_secs)
+                && (MIN_CONFIDENCE_BPS..=MAX_CONFIDENCE_BPS).contains(&self.max_confidence_bps),
             SolendError::InvalidRiskConfig
         );
         Ok(())
