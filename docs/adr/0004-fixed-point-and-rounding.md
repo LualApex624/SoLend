@@ -26,6 +26,8 @@ Les nombres à virgule flottante ne sont pas exacts et sont interdits pour les m
 | Valeur du collatéral | vers le bas | le pool |
 | Valeur de la dette | vers le haut | le pool |
 | Index d'emprunt et réserves | vers le haut | le pool |
+| Utilisation et taux d'emprunt | vers le haut | le pool |
+| Taux prêteur affiché | vers le bas | le pool |
 | Collatéral saisi par le liquidateur | vers le bas | l'emprunteur |
 | Montant payé par le liquidateur | vers le haut | le pool |
 
