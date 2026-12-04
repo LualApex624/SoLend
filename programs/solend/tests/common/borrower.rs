@@ -1,18 +1,16 @@
 //! Borrow positions and the two pool market of the walkthrough.
 
-use anchor_lang::{prelude::Pubkey, system_program, AccountSerialize};
+use anchor_lang::{prelude::Pubkey, system_program};
 use anchor_spl::token;
 use litesvm::types::TransactionResult;
 use solana_keypair::Keypair;
 use solana_signer::Signer;
-use solend::state::{BorrowPosition, Pool};
-use solend_math::{debt, WAD};
+use solend::state::BorrowPosition;
 
 use super::{
     instruction,
     oracle::dollars,
-    protocol::{pda, sol_config, usdc_config, PoolKeys, Protocol, SOL, USDC},
-    Env,
+    protocol::{pda, sol_config, usdc_config, Lender, PoolKeys, Protocol, SOL, USDC},
 };
 
 pub struct Borrower {
@@ -26,6 +24,8 @@ pub struct Walkthrough {
     pub protocol: Protocol,
     pub usdc: PoolKeys,
     pub sol: PoolKeys,
+    /// Lender of the 10 000 USDC.
+    pub alice: Lender,
 }
 
 /// A USDC pool holding 10 000 of liquidity and a SOL collateral pool, both priced.
@@ -41,6 +41,7 @@ pub fn walkthrough() -> Walkthrough {
         protocol,
         usdc,
         sol,
+        alice,
     }
 }
 
@@ -52,9 +53,30 @@ impl Walkthrough {
             .deposit_collateral(&self.sol, &bob, 100 * SOL)
             .unwrap();
         if owed > 0 {
-            self.protocol.force_debt(&self.usdc, &bob, owed);
+            self.borrow(&bob, owed).unwrap();
         }
         bob
+    }
+
+    pub fn borrow(&mut self, bob: &Borrower, amount: u64) -> TransactionResult {
+        self.protocol.borrow(&self.sol, &self.usdc, bob, amount)
+    }
+
+    pub fn repay(&mut self, bob: &Borrower, amount: u64) -> TransactionResult {
+        self.protocol.repay(
+            &self.usdc,
+            bob.position,
+            &bob.keypair,
+            bob.debt_token,
+            amount,
+        )
+    }
+
+    /// Moves the clock and republishes the walkthrough prices at that time.
+    pub fn advance_to_day(&mut self, day: i64) {
+        self.protocol.env.set_time(1_000_000 + day * 86_400);
+        self.protocol.publish(&self.sol, dollars(150));
+        self.protocol.publish(&self.usdc, dollars(1));
     }
 
     pub fn withdraw_collateral(&mut self, bob: &Borrower, amount: u64) -> TransactionResult {
@@ -190,25 +212,55 @@ impl Protocol {
         self.env.account(&borrower.position)
     }
 
-    /// Records a debt by writing account state, since `borrow` does not exist yet.
-    pub fn force_debt(&mut self, debt_pool: &PoolKeys, borrower: &Borrower, amount: u64) {
-        let mut pool: Pool = self.pool(debt_pool);
-        let mut position = self.position(borrower);
-        let scaled = debt::scaled_debt(amount, pool.borrow_index.max(WAD)).unwrap();
-        position.scaled_debt += scaled;
-        pool.total_scaled_debt += scaled;
-        pool.cash -= amount;
-        self.env.rewrite(&debt_pool.pool, &pool);
-        self.env.rewrite(&borrower.position, &position);
+    pub fn borrow(
+        &mut self,
+        collateral: &PoolKeys,
+        debt_pool: &PoolKeys,
+        borrower: &Borrower,
+        amount: u64,
+    ) -> TransactionResult {
+        let ix = instruction(
+            solend::ID,
+            solend::accounts::Borrow {
+                owner: borrower.keypair.pubkey(),
+                market: self.market,
+                collateral_pool: collateral.pool,
+                debt_pool: debt_pool.pool,
+                position: borrower.position,
+                mint: debt_pool.mint,
+                liquidity_vault: debt_pool.liquidity_vault,
+                owner_token: borrower.debt_token,
+                collateral_price: collateral.price,
+                debt_price: debt_pool.price,
+                token_program: token::ID,
+            },
+            solend::instruction::Borrow { amount },
+        );
+        self.env.send(&[ix], &[&borrower.keypair])
     }
-}
 
-impl Env {
-    fn rewrite<T: AccountSerialize>(&mut self, address: &Pubkey, state: &T) {
-        let mut account = self.svm.get_account(address).expect("account exists");
-        let mut data = Vec::new();
-        state.try_serialize(&mut data).unwrap();
-        account.data[..data.len()].copy_from_slice(&data);
-        self.svm.set_account(*address, account).unwrap();
+    /// Repays a position from any wallet holding the debt token.
+    pub fn repay(
+        &mut self,
+        debt_pool: &PoolKeys,
+        position: Pubkey,
+        payer: &Keypair,
+        payer_token: Pubkey,
+        amount: u64,
+    ) -> TransactionResult {
+        let ix = instruction(
+            solend::ID,
+            solend::accounts::Repay {
+                payer: payer.pubkey(),
+                debt_pool: debt_pool.pool,
+                position,
+                mint: debt_pool.mint,
+                liquidity_vault: debt_pool.liquidity_vault,
+                payer_token,
+                token_program: token::ID,
+            },
+            solend::instruction::Repay { amount },
+        );
+        self.env.send(&[ix], &[payer])
     }
 }

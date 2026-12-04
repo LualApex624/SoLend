@@ -112,4 +112,14 @@ pub mod solend {
     pub fn close_borrow_position(ctx: Context<CloseBorrowPosition>) -> Result<()> {
         instructions::close_borrow_position(ctx)
     }
+
+    /// Lends tokens to a borrower whose collateral covers the whole debt.
+    pub fn borrow(ctx: Context<Borrow>, amount: u64) -> Result<()> {
+        instructions::borrow(ctx, amount)
+    }
+
+    /// Repays a debt on behalf of anyone. `u64::MAX` repays everything.
+    pub fn repay(ctx: Context<Repay>, amount: u64) -> Result<()> {
+        instructions::repay(ctx, amount)
+    }
 }

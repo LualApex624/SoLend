@@ -79,3 +79,18 @@ pub struct CollateralWithdrawn {
     pub position: Pubkey,
     pub amount: u64,
 }
+
+#[event]
+pub struct Borrowed {
+    pub pool: Pubkey,
+    pub position: Pubkey,
+    pub amount: u64,
+}
+
+#[event]
+pub struct Repaid {
+    pub pool: Pubkey,
+    pub position: Pubkey,
+    pub payer: Pubkey,
+    pub amount: u64,
+}
