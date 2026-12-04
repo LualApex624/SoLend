@@ -19,7 +19,7 @@
 | `cargo test -p solend-math --test shares` | 6 tests, écrits et vus en échec avant le code, puis réussis |
 | `cargo test --test lending_pool` | 12 tests, 12 réussis |
 | `cargo test --test market` | 6 tests, 6 réussis |
-| `./scripts/check.sh` | réussi (41 tests Rust) |
+| `./scripts/check.sh` | réussi (47 tests Rust, chiffre corrigé : la première version en annonçait 41) |
 
 Les tests d'intégration ont été écrits avant le programme mais n'ont pas été exécutés en échec : ils ne pouvaient pas compiler sans les types.
 

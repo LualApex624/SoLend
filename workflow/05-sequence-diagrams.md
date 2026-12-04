@@ -14,15 +14,17 @@ sequenceDiagram
     S->>S: accumuler les intérêts
     S->>S: calculer les parts (arrondi vers le bas)
     S->>S: vérifier supply_cap et min_shares_out
+    S->>S: cash et parts augmentés
     S->>T: transfer_checked du prêteur vers liquidity_vault
     T-->>S: ok
-    S->>S: cash et parts augmentés
     S-->>U: événement Deposited
 ```
 
 **Comment le lire.** Les flèches d'une colonne vers elle-même sont des vérifications internes.
 
 Aucun oracle : déposer ne dépend d'aucun prix.
+
+Le programme écrit son état avant d'appeler le Token Program. Si le transfert échoue, toute la transaction est annulée.
 
 ## Retrait
 
@@ -84,9 +86,9 @@ sequenceDiagram
     S->>S: accumuler les intérêts
     S->>S: montant = min(amount, dette actuelle)
     S->>S: refuser si le reste est une poussière
+    S->>S: réduire la dette, augmenter cash
     S->>T: transfer_checked du payeur vers liquidity_vault
     T-->>S: ok
-    S->>S: réduire la dette, augmenter cash
     S-->>P: événement Repaid
 ```
 
@@ -111,12 +113,12 @@ sequenceDiagram
         S-->>L: erreur PositionHealthy
     else position liquidable
         S->>S: devis : remboursé, saisi, créance perdue
-        S->>T: transfer_checked du liquidateur vers liquidity_vault
-        S->>T: transfer_checked du collateral_vault vers le liquidateur
         S->>S: mettre à jour position et pools
         opt plus de collatéral et dette restante
             S->>S: effacer la créance, événement BadDebtRealized
         end
+        S->>T: transfer_checked du liquidateur vers liquidity_vault
+        S->>T: transfer_checked du collateral_vault vers le liquidateur
         S-->>L: événement Liquidated
     end
 ```
