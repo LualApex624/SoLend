@@ -23,7 +23,7 @@ Vérification manuelle dans le navigateur, en local : dépôt, ajout de collaté
 
 ## Défaut trouvé et corrigé : budget de calcul
 
-Un retrait échouait environ une fois sur six avec « budget de calcul dépassé ». Mesure : simulé dans la seconde de la dernière mise à jour du pool, il coûte 25 393 unités (aucun intérêt à calculer). Exécuté une seconde plus tard, au moins 34 237, soit 35 % de plus, au delà de la marge d'environ 10 % de la bibliothèque. La limite posée est désormais `estimation × 1,15 + 40 000` (`app/src/chain/send.ts`). Test de non régression dans `app/tests/send.test.ts`, puis 20 répétitions du parcours sans échec. Sans frais de priorité, cette marge ne coûte rien.
+Un retrait échouait environ une fois sur six avec « budget de calcul dépassé ». Mesure : simulé dans la seconde de la dernière mise à jour du pool, il coûte 25 393 unités (aucun intérêt à calculer). Exécuté plus tard, de 34 237 (une seconde après) à 34 430 unités (neuf secondes après), soit au moins 35 % de plus, au delà de la marge d'environ 10 % de la bibliothèque. La limite posée est désormais `estimation × 1,15 + 40 000` (`app/src/chain/send.ts`). Test de non régression dans `app/tests/send.test.ts`, puis 20 répétitions du parcours sans échec. Sans frais de priorité, cette marge ne coûte rien.
 
 Autres défauts corrigés pendant les essais : le bouton Max écrivait un montant périmé après quelques secondes d'intérêts (un remboursement total devenait un reste interdit), un changement de vue provoquait une page blanche, et la colonne d'action débordait sur téléphone.
 
