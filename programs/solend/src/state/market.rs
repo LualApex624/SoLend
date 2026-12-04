@@ -15,3 +15,9 @@ pub struct Market {
     pub oracle_program: Pubkey,
     pub bump: u8,
 }
+
+impl Market {
+    pub fn is_admin_or_risk(&self, key: &Pubkey) -> bool {
+        self.admin == *key || self.risk_authority == *key
+    }
+}

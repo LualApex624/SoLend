@@ -83,6 +83,7 @@ Chaque acteur a un petit nombre d'actions, ce qui limite les chemins à sécuris
 * **Préconditions** : détenir les parts demandées.
 * **Scénario nominal** : accumulation, valeur des parts, transfert vers le prêteur.
 * **Erreurs** : `ZeroAmount`, `InsufficientShares`, `InsufficientLiquidity`, `SlippageExceeded`.
+* **Remarque** : le retrait s'exprime en parts. L'application convertit un montant voulu en parts, arrondi vers le haut.
 
 ### UC7 : gérer le collatéral
 * **Préconditions** : position d'emprunt ouverte.

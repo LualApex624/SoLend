@@ -14,6 +14,8 @@ use solana_transaction::Transaction;
 
 const DEPLOY_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/deploy");
 
+pub mod protocol;
+
 pub struct Env {
     pub svm: LiteSVM,
 }
