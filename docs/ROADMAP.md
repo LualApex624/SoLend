@@ -4,7 +4,7 @@
 |-------|---------|-------------------|-------|-----------|
 | 0 | Cadrage, vocabulaire, décisions | fait | à venir | aucun prévu |
 | 1 | Architecture : comptes, PDA, instructions, plan | fait | à venir | aucun prévu |
-| 1 bis | Dossier `workflow/` | en cours | à venir | aucun prévu |
+| 1 bis | Dossier `workflow/` | fait | à venir | aucun prévu |
 | 2 | Squelette Anchor | à faire | à venir | à venir |
 | 3 | Taux d'intérêt et virgule fixe | à faire | à venir | à venir |
 | 4 | Lending Pool | à faire | à venir | à venir |
