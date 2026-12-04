@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { confirmed, parseKeypair } from "../scripts/ops/guard.ts";
 import { poolConfigOf, positionsOf } from "../scripts/ops/exports.ts";
+import { blockedBy, planPause } from "../scripts/ops/pause.ts";
 import { planRiskUpdates } from "../scripts/ops/risk.ts";
 import { execute } from "../scripts/ops/run.ts";
 import type { MarketPool, MarketSnapshot } from "../src/chain/market.ts";
@@ -142,6 +143,47 @@ describe("risk update plan", () => {
     Object.assign(wanted.pools[0]!, change);
 
     expect(() => planRiskUpdates(market, wanted)).toThrow(message);
+  });
+});
+
+describe("pause plan", () => {
+  const paused = {
+    ...market,
+    pools: [marketPool(1, "tSOL", "SOL", solPool({ paused: 4 })), market.pools[1]!],
+  };
+  const after = (changes: ReturnType<typeof planPause>) =>
+    changes.map((change) => [change.symbol, change.after]);
+
+  it("blocks new risk in every pool unless one is named", () => {
+    expect(after(planPause(market, { block: "all" }))).toEqual([
+      ["tSOL", 7],
+      ["tUSDC", 7],
+    ]);
+  });
+
+  it("replaces the flags of the named pool", () => {
+    const [change, ...rest] = planPause(paused, { block: "deposit,collateral", pool: "tSOL" });
+
+    expect(rest).toEqual([]);
+    expect(change).toMatchObject({ symbol: "tSOL", before: 4, after: 3 });
+  });
+
+  it("resumes with none, and leaves out the pools already there", () => {
+    expect(after(planPause(paused, { block: "none" }))).toEqual([["tSOL", 0]]);
+    expect(planPause(market, { block: "none" })).toEqual([]);
+  });
+
+  it.each(["", "withdraw", "none,borrow", "borrow,"])("refuses to block %o", (block) => {
+    expect(() => planPause(market, { block })).toThrow(/deposit, collateral, borrow/);
+  });
+
+  it("refuses a pool the market does not have", () => {
+    expect(() => planPause(market, { block: "all", pool: "BTC" })).toThrow(/no pool named BTC/);
+  });
+
+  it("names what is blocked", () => {
+    expect(blockedBy(0)).toBe("nothing");
+    expect(blockedBy(5)).toBe("deposit, borrow");
   });
 });
 

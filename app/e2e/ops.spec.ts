@@ -13,12 +13,13 @@ import {
 import { poolConfigOf, positionsOf } from "../scripts/ops/exports.ts";
 import { checkedRpc } from "../scripts/ops/guard.ts";
 import { planMarket, priceStep, tokenStep } from "../scripts/ops/market.ts";
+import { planPause } from "../scripts/ops/pause.ts";
 import { planRiskUpdates } from "../scripts/ops/risk.ts";
 import { execute, type Step } from "../scripts/ops/run.ts";
 import { fetchMarket } from "../src/chain/market.ts";
 import { fetchBorrowRecords, fetchHoldings } from "../src/chain/positions.ts";
 import { parseDeployment, type Deployment } from "../src/config/deployment.ts";
-import { getUpdateRiskConfigInstruction } from "../src/generated/solend/index.ts";
+import { getSetPauseInstruction, getUpdateRiskConfigInstruction } from "../src/generated/solend/index.ts";
 
 async function funded(deployment: Deployment) {
   const signer = await generateKeyPairSigner();
@@ -77,6 +78,21 @@ test("creates a market, exports it and updates its risk only when confirmed", as
   expect(await ltv()).toBe(6700);
   const after = poolConfigOf(await fetchMarket(rpc, deployment)).pools[0]!;
   expect(after.lastThresholdDecreaseAt).toBeGreaterThan(0);
+
+  const pauses = planPause(await fetchMarket(rpc, deployment), { block: "borrow", pool: "tSOL" });
+  const pause: Step = {
+    label: "Block borrowing in tSOL",
+    instructions: [
+      getSetPauseInstruction({
+        authority: admin,
+        market: market.address,
+        pool: pauses[0]!.pool.address,
+        flags: pauses[0]!.after,
+      }),
+    ],
+  };
+  expect(await run(admin, [pause], true)).toHaveLength(1);
+  expect((await fetchMarket(rpc, deployment)).pools[0]!.data.paused).toBe(4);
 
   const prices = await priceStep(admin, await fetchMarket(rpc, deployment), new Map([["tSOL", 120]]));
   expect(await run(admin, [prices], true)).toHaveLength(1);

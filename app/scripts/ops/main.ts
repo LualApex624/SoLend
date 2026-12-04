@@ -10,10 +10,11 @@ import { explainError } from "../../src/chain/errors.ts";
 import { fetchMarket } from "../../src/chain/market.ts";
 import { fetchBorrowRecords } from "../../src/chain/positions.ts";
 import { parseDeployment, type Cluster, type Deployment } from "../../src/config/deployment.ts";
-import { getUpdateRiskConfigInstruction } from "../../src/generated/solend/index.ts";
+import { getSetPauseInstruction, getUpdateRiskConfigInstruction } from "../../src/generated/solend/index.ts";
 import { poolConfigOf, positionsOf } from "./exports.ts";
 import { askAtTerminal, checkedRpc, connect, loadSigner } from "./guard.ts";
 import { planMarket, priceStep, tokenStep } from "./market.ts";
+import { blockedBy, planPause } from "./pause.ts";
 import { planRiskUpdates } from "./risk.ts";
 import { execute, type Step } from "./run.ts";
 
@@ -21,6 +22,7 @@ const USAGE = `Usage: pnpm ops <command> [options]
 
   export         --deployment <file> --out <folder>
   risk-update    --deployment <file> --config <pool config file>
+  pause          --deployment <file> --block <all|none|deposit,collateral,borrow> [--pool <name>]
   create-market  --cluster <devnet|localnet> --out <deployment file> [--market-id <n>]
                  [--rpc <url>] [--ws <url>]
   prices         --deployment <file> [--set <pool>=<dollars>] [--every <seconds>]
@@ -49,6 +51,8 @@ const { values, positionals } = parseArgs({
     set: { type: "string", multiple: true, default: [] },
     every: { type: "string" },
     to: { type: "string" },
+    block: { type: "string" },
+    pool: { type: "string" },
     authority: { type: "string" },
     keypair: { type: "string" },
     send: { type: "boolean", default: false },
@@ -141,6 +145,28 @@ const commands: Record<string, () => Promise<void>> = {
       };
     });
     console.log("");
+    await run({ deployment, rpc }, by, steps, true);
+  },
+
+  async pause() {
+    const { deployment, rpc, market } = await open();
+    const changes = planPause(market, { block: need("block"), pool: values.pool });
+    if (changes.length === 0) {
+      console.log("The chain already holds these flags. Nothing to send.");
+      return;
+    }
+    const by = await signer();
+    const steps = changes.map((change): Step => ({
+      label: `${change.symbol}: block ${blockedBy(change.after)} (now ${blockedBy(change.before)})`,
+      instructions: [
+        getSetPauseInstruction({
+          authority: by,
+          market: market.address,
+          pool: change.pool.address,
+          flags: change.after,
+        }),
+      ],
+    }));
     await run({ deployment, rpc }, by, steps, true);
   },
 
