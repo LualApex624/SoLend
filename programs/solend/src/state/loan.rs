@@ -40,6 +40,7 @@ impl Pool {
             .ok_or(SolendError::MathOverflow)?;
         let owed = debt::debt_amount(position.scaled_debt, self.borrow_index).math()?;
         require!(owed >= self.risk.min_borrow, SolendError::BorrowTooSmall);
+        position.agreed_min_borrow = self.risk.min_borrow;
         self.cash -= amount;
         Ok(())
     }
@@ -53,9 +54,10 @@ impl Pool {
         if remaining > 0 {
             let before = debt::debt_amount(position.scaled_debt, self.borrow_index).math()?;
             let after = debt::debt_amount(remaining, self.borrow_index).math()?;
-            // A debt already under the minimum, after it was raised, stays free to shrink.
+            let minimum = position.minimum_debt(self.risk.min_borrow);
+            // A debt already under it, after the pool lowered then raised it, may shrink.
             require!(
-                after >= self.risk.min_borrow || before < self.risk.min_borrow,
+                after >= minimum || before < minimum,
                 SolendError::DustDebtRemaining
             );
         }

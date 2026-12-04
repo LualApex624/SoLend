@@ -10,7 +10,7 @@ The author reviewed the programs, the web app, the risk engine and the build for
 
 * The program upgrade authority can change any rule.
 * The market admin creates pools and sets interest rate models.
-* The risk authority changes risk parameters within bounds enforced by the program. Inside those bounds it can still raise a liquidation bonus at once and lower a threshold by 5 points per hour.
+* The risk authority changes risk parameters within bounds enforced by the program. Inside those bounds it can still raise a liquidation bonus at once and lower a threshold by 5 points per hour. Raising `min_borrow` reaches new borrowing only.
 * The authority of a token mint, and its freeze authority if it has one, can affect the pools holding that token.
 * A market bound to `demo_oracle` trusts whoever publishes its prices.
 
@@ -23,13 +23,19 @@ The author reviewed the programs, the web app, the risk engine and the build for
 * `deployment.json` is trusted configuration: whoever serves it chooses the market and the RPC node.
 * The local validator started by `pnpm localnet` listens on every network interface. It holds test tokens only.
 
+## Operator commands
+
+* They read a keypair file only when asked to, and sign only after a successful simulation and a person typing the name of the cluster in a terminal.
+* The keypair file of the deploy wallet controls the programs, the market, the demo prices and the test mints. Use a wallet made for Devnet only.
+
 ## Known limits
 
 * A user may choose the most favourable price among the updates still fresh enough, unless the pool pins its price account.
 * The close factor applies to each call, so several calls can liquidate more than half.
 * With a threshold close to its maximum, a partial liquidation can lower a health factor.
 * Accrual may be triggered by anyone at any moment, which changes how often interest compounds.
-* A debt left under a minimum that was raised later may end with a very small amount of collateral behind it.
+* A debt shrunk while a pool had lowered its minimum, then caught under it when raised again, may end with a very small amount of collateral behind it.
+* Under the close factor, a liquidation asking for the maximum can be refused so that no crumb of collateral stays. A smaller offer passes. The web app computes it, other liquidators must size their own.
 
 ## Reporting
 

@@ -61,12 +61,12 @@ Chaque acteur a un petit nombre d'actions, ce qui limite les chemins à sécuris
 
 ### UC2 : mettre à jour les paramètres
 * **Préconditions** : être `admin` ou `risk_authority` pour le risque, `admin` pour le modèle de taux.
-* **Scénario nominal** : relire la proposition, signer `update_risk_config` ou `update_rate_model` (qui accumule d'abord les intérêts avec l'ancien modèle).
+* **Scénario nominal** : relire la proposition, signer `update_risk_config` (commande `pnpm ops risk-update`) ou `update_rate_model` (qui accumule d'abord les intérêts avec l'ancien modèle).
 * **Erreurs** : `Unauthorized`, `InvalidRiskConfig` (dont un filtre de prix sous son plancher), `ThresholdDecreaseTooLarge`, `ThresholdCooldownActive`, `InvalidRateModel`.
 
 ### UC3 : mettre en pause
 * **Préconditions** : être `admin` ou `risk_authority`.
-* **Scénario nominal** : `set_pause` active ou désactive les nouveaux dépôts, collatéraux ou emprunts.
+* **Scénario nominal** : `set_pause` (commande `pnpm ops pause`) active ou désactive les nouveaux dépôts, collatéraux ou emprunts.
 * **Erreurs** : `Unauthorized`, `InvalidPauseFlags`.
 
 ### UC4 : encaisser les réserves

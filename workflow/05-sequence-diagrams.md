@@ -61,6 +61,7 @@ sequenceDiagram
     U->>S: borrow(amount)
     S->>S: accumuler les intérêts du pool de dette
     S->>S: vérifier liquidités, borrow_cap, min_borrow
+    S->>S: retenir min_borrow comme minimum accepté
     S->>O: lire prix collatéral et prix dette
     O-->>S: prix, confiance, date de publication
     S->>S: vérifier propriétaire, flux, fraîcheur, confiance
@@ -85,7 +86,7 @@ sequenceDiagram
     P->>S: repay(amount)
     S->>S: accumuler les intérêts
     S->>S: montant = min(amount, dette actuelle)
-    S->>S: refuser un reste qui passe sous min_borrow
+    S->>S: refuser un reste qui passe sous le minimum applicable
     S->>S: réduire la dette, augmenter cash
     S->>T: transfer_checked du payeur vers liquidity_vault
     T-->>S: ok
@@ -94,7 +95,7 @@ sequenceDiagram
 
 **Comment le lire.** « Payeur » est souvent l'emprunteur, mais n'importe qui peut rembourser pour lui.
 
-Pas d'oracle, pas de pause : rembourser est toujours possible. Une dette déjà sous un `min_borrow` relevé peut diminuer librement.
+Pas d'oracle, pas de pause : rembourser est toujours possible. Un `min_borrow` relevé après l'emprunt ne s'applique pas : la position garde le minimum accepté à son dernier emprunt.
 
 ## Liquidation
 
@@ -164,26 +165,32 @@ La limite d'unités de calcul est posée avec une marge, car les intérêts à c
 
 ```mermaid
 sequenceDiagram
-    participant E as Moteur Python
     actor R as Responsable du risque
-    participant A as Commande apply
+    participant O as Commandes opérateur
+    participant E as Moteur Python
     participant S as Programme solend
-    E->>R: rapport et fichier de proposition
+    R->>O: export
+    O->>S: lecture seule
+    O-->>R: pool-config.json et positions.json
+    R->>E: analyze puis apply
+    E-->>R: rapport, proposition et configuration suivante
     R->>R: relire et décider
-    R->>A: proposition et configuration actuelle
-    A-->>R: configuration suivante ou erreur nommée
-    R->>S: update_risk_config(config) signé
+    R->>O: risk-update (répétition)
+    O->>S: simulation
+    O-->>R: liste des changements
+    R->>O: risk-update --send et nom du réseau
+    O->>S: update_risk_config(config) signé
     S->>S: vérifier le rôle
     S->>S: vérifier les bornes
     S->>S: vérifier pas de baisse du seuil et délai
     alt règle violée
-        S-->>R: erreur nommée, aucun changement
+        S-->>O: erreur nommée, aucun changement
     else conforme
         S->>S: enregistrer la configuration
-        S-->>R: événement RiskConfigUpdated
+        S-->>O: événement RiskConfigUpdated
     end
 ```
 
-**Comment le lire.** Tout ce qui précède `update_risk_config` est hors chaîne : de simples fichiers. La commande `apply` ne signe rien.
+**Comment le lire.** Tout ce qui précède `update_risk_config` ne change rien sur la chaîne : lectures, fichiers et simulation. Le moteur Python ne signe rien.
 
 La décision reste humaine, et le programme revérifie tout quoi qu'on lui envoie.

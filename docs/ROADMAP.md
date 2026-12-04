@@ -13,5 +13,5 @@
 | 7 | Liquidation | fait | [disponible](guides/07-liquidation.md) | [11](../exercises/ex11-liquidation-quote/README.md) |
 | 8 | Moteur de risque Python | fait | [disponible](guides/08-moteur-de-risque.md) | [12](../exercises/py12-historical-volatility/README.md), [13](../exercises/py13-max-drawdown/README.md) |
 | 8 bis | Interface web | fait | [disponible](guides/08bis-interface-web.md) | [14](../exercises/ts14-parse-amount/README.md), [15](../exercises/ts15-compute-unit-limit/README.md) |
-| 9 | Revue de sécurité | fait | à venir | à venir |
-| 10 | Devnet : vérification, déploiement, documentation | à faire | à venir | à venir |
+| 9 | Revue de sécurité | fait | [disponible](guides/09-securite.md) | [16](../exercises/ex16-minimum-and-crumb/README.md), [17](../exercises/ex17-missing-account-check/README.md) |
+| 10 | Devnet : vérification, déploiement, documentation | vérification et documentation faites, [déploiement](devnet.md) en attente de ton accord | à venir | à venir |

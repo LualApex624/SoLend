@@ -36,6 +36,7 @@ pub fn open_borrow_position(ctx: Context<OpenBorrowPosition>) -> Result<()> {
         debt_pool: ctx.accounts.debt_pool.key(),
         collateral_amount: 0,
         scaled_debt: 0,
+        agreed_min_borrow: 0,
         bump: ctx.bumps.position,
     });
     Ok(())

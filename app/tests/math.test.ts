@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { debtAmount, repayment, scaledDebt } from "../src/math/debt.ts";
 import { mulDiv, WAD } from "../src/math/fixed.ts";
 import { borrowLimit, healthFactor, priceFromOracle, value } from "../src/math/health.ts";
-import { quoteLiquidation, type LiquidationInput } from "../src/math/liquidation.ts";
+import { largestOffer, quoteLiquidation, type LiquidationInput } from "../src/math/liquidation.ts";
 import { accruePool, totalAssets, totalBorrows } from "../src/math/pool.ts";
 import { borrowRate, supplyRate, utilization } from "../src/math/rate.ts";
 import { assetsForShares, sharesForDeposit, sharesForWithdrawal } from "../src/math/shares.ts";
@@ -168,5 +168,35 @@ describe("liquidation quote", () => {
     expect(quoteLiquidation(input(78n, { minBorrow: U64_MAX }))).toMatchObject({
       repay: 3_220_403_137n,
     });
+  });
+});
+
+// Same figures as `under_the_close_factor_the_largest_offer_can_leave_a_crumb` in Rust.
+describe("largest liquidation offer", () => {
+  const nearTheMinimum: LiquidationInput = {
+    debt: 205n * USDC,
+    debtAsset: asset(1n, 6),
+    collateral: 2_055_000_000n,
+    collateralAsset: asset(100n, 9),
+    thresholdBps: 9_500,
+    bonusBps: 500,
+    minBorrow: 100n * USDC,
+    maxRepay: U64_MAX,
+  };
+
+  it("asks for everything when the program accepts that", () => {
+    const input = { ...nearTheMinimum, collateral: 2_000_000_000n };
+
+    expect(largestOffer(input)).toEqual({ maxRepay: U64_MAX, quote: quoteLiquidation(input) });
+  });
+
+  it("offers less when everything would leave a crumb, with room for the price to move", () => {
+    expect(quoteLiquidation(nearTheMinimum).status).toBe("crumb");
+
+    const { maxRepay, quote } = largestOffer(nearTheMinimum);
+
+    // 1.05 SOL must stay: at most 95.714286 USDC, less half a percent.
+    expect(maxRepay).toBe(95_235_715n);
+    expect(quote).toMatchObject({ status: "ready", repay: maxRepay });
   });
 });

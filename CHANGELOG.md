@@ -17,11 +17,14 @@ All notable changes to this project are listed here. Versions are Git tags.
 * Python risk engine: synthetic or CSV prices, volatility, drawdown, correlations, stress tests, parameter proposals, charts and an apply command that signs nothing.
 * Web app for localnet and Devnet: markets, borrowing, liquidations and risk views, transaction simulation and review before signing, a local demo market and browser tests.
 * Tests that try look alike vaults, other markets, foreign token programs and skipped interest.
+* Operator commands (`pnpm ops`): create the demo market, publish prices, give test tokens, export the chain for the risk engine, apply reviewed parameters and pause. Dry run by default.
+* Devnet runbook in `docs/devnet.md`.
 
 ### Security
 
 * A partial liquidation can no longer leave a crumb of collateral that hides bad debt (new error `DustCollateralRemaining`).
-* Raising `min_borrow` no longer blocks partial repayments or opens small debts to full liquidation.
+* Raising `min_borrow` no longer reaches open debts: a position records the minimum at its last borrow (`agreed_min_borrow`, a change of account layout).
+* The web app offers the largest liquidation the program accepts when asking for everything would leave a crumb.
 * Price filters have floors (30 seconds, 50 bps), so they cannot be tightened until liquidations stop.
 * The web app checks that the node serves the cluster its deployment file names, and its build carries a content security policy.
 * The web app keeps the signature of a transaction whose outcome is unknown, and judges partial repayments on the current debt.

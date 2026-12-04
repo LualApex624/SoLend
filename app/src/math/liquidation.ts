@@ -3,6 +3,8 @@ import { BPS, min, mulDiv, U64_MAX, WAD } from "./fixed.ts";
 import { amountWorth, healthFactor, value, type Asset } from "./health.ts";
 
 const CLOSE_FACTOR_BPS = 5_000n;
+/** Room for the price to move between a computed offer and its execution. */
+const OFFER_MARGIN_BPS = 50n;
 /** Below this health factor the whole debt may be repaid. */
 export const FULL_LIQUIDATION_HEALTH = (WAD / 100n) * 95n;
 
@@ -13,6 +15,7 @@ export interface LiquidationInput {
   collateralAsset: Asset;
   thresholdBps: number;
   bonusBps: number;
+  /** Smallest debt this position is held to, see `minimumDebt`. */
   minBorrow: bigint;
   /** Most the liquidator is willing to repay. */
   maxRepay: bigint;
@@ -53,7 +56,26 @@ export function quoteLiquidation(input: LiquidationInput): LiquidationQuote {
   return { status: "ready", repay, seize, badDebt: 0n };
 }
 
-/** The pool minimum binds only a debt that already reaches it, so raising it traps nobody. */
+/**
+ * The offer that repays the most the program accepts. Under the close factor, asking
+ * for everything can leave a crumb of collateral, which a smaller repayment avoids.
+ */
+export function largestOffer(input: Omit<LiquidationInput, "maxRepay">) {
+  const offer = (maxRepay: bigint) => ({ maxRepay, quote: quoteLiquidation({ ...input, maxRepay }) });
+  const everything = offer(U64_MAX);
+  if (everything.quote.status !== "crumb") return everything;
+  // The collateral left behind only shrinks as the repayment grows: bisect.
+  let accepted = 0n;
+  let refused = input.debt;
+  while (refused - accepted > 1n) {
+    const middle = (accepted + refused) / 2n;
+    if (offer(middle).quote.status === "crumb") refused = middle;
+    else accepted = middle;
+  }
+  return offer(accepted - mulDiv(accepted, OFFER_MARGIN_BPS, BPS, "down"));
+}
+
+/** The minimum binds only a debt that already reaches it. */
 function bindingMinimum(input: LiquidationInput): bigint {
   return input.debt >= input.minBorrow ? input.minBorrow : 0n;
 }

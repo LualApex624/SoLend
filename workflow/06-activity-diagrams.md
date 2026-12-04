@@ -107,7 +107,7 @@ flowchart TD
 
 **Comment le lire.** Ce diagramme s'arrête au calcul du devis, détaillé juste après.
 
-La gravité de la situation décide de la part de dette qu'on peut rembourser. Une dette est petite si elle ne dépasse pas deux fois le minimum applicable, qui vaut zéro quand `min_borrow` a été relevé au dessus d'elle.
+La gravité de la situation décide de la part de dette qu'on peut rembourser. Une dette est petite si elle ne dépasse pas deux fois le minimum applicable, c'est à dire le plus petit du minimum accepté à l'emprunt et du `min_borrow` actuel (zéro pour une dette déjà dessous).
 
 ## Liquidation : exécuter
 

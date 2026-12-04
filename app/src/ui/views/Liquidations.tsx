@@ -3,10 +3,10 @@ import { useState, type FormEvent } from "react";
 import { liquidateInstructions } from "../../chain/actions.ts";
 import { explainError } from "../../chain/errors.ts";
 import type { BorrowRecord } from "../../chain/positions.ts";
-import { U64_MAX } from "../../math/fixed.ts";
+import { minimumDebt } from "../../math/debt.ts";
 import { formatBps, formatHealth, parseAmount, toInputValue } from "../../math/format.ts";
 import { checkLiquidation, describeAmount } from "../../math/intents.ts";
-import { quoteLiquidation } from "../../math/liquidation.ts";
+import { largestOffer, quoteLiquidation } from "../../math/liquidation.ts";
 import type { PositionAssessment, PositionStatus } from "../../math/position.ts";
 import { assess, findPool, poolFigures, priceBlock, shortAddress, tokenOf } from "../model.ts";
 import { Button, Facts, Notice, PageHeading, SelectField } from "../primitives.tsx";
@@ -119,20 +119,20 @@ function Liquidate({ record }: { record: BorrowRecord }) {
   const wallet = holdings?.pools.find((entry) => entry.pool === debt.address)?.walletBalance ?? 0n;
   const view = assess(market, record, QUOTE_MARGIN);
 
-  const quote = (maxRepay: bigint) =>
+  const terms =
     view && collateral.asset && debt.asset
-      ? quoteLiquidation({
+      ? {
           debt: view.debt,
           debtAsset: debt.asset,
           collateral: record.collateralAmount,
           collateralAsset: collateral.asset,
           thresholdBps: collateral.data.risk.liquidationThresholdBps,
           bonusBps: collateral.data.risk.liquidationBonusBps,
-          minBorrow: poolFigures(debt, market.now).state.risk.minBorrow,
-          maxRepay,
-        })
+          minBorrow: minimumDebt(record.agreedMinBorrow, poolFigures(debt, market.now).state.risk.minBorrow),
+        }
       : null;
-  const largest = quote(U64_MAX);
+  const largest = terms ? largestOffer(terms) : null;
+  const most = largest?.quote.status === "ready" ? largest.quote.repay : null;
   const own = signer?.address === record.owner;
 
   return (
@@ -145,7 +145,7 @@ function Liquidate({ record }: { record: BorrowRecord }) {
           ["Health factor", view ? formatHealth(view.healthFactor) : "Unknown"],
           ["Collateral held", describeAmount(record.collateralAmount, collateralToken)],
           ["Debt", view ? describeAmount(view.debt, debtToken) : "Unknown"],
-          ["Most you can repay now", largest?.status === "ready" ? describeAmount(largest.repay, debtToken) : "Nothing"],
+          ["Most you can repay now", most === null ? "Nothing" : describeAmount(most, debtToken)],
           ["Bonus", formatBps(collateral.data.risk.liquidationBonusBps)],
           [`${debtToken.symbol} in your wallet`, signer ? describeAmount(wallet, debtToken) : "Not connected"],
         ]}
@@ -153,7 +153,7 @@ function Liquidate({ record }: { record: BorrowRecord }) {
       <TransactionForm
         label="Repay up to"
         symbol={debtToken.symbol}
-        max={largest?.status === "ready" ? toInputValue(largest.repay, debtToken.decimals) : undefined}
+        max={most === null ? undefined : toInputValue(most, debtToken.decimals)}
         blocked={
           priceBlock(collateral, debt) ??
           (view?.status !== "liquidatable"
@@ -166,11 +166,10 @@ function Liquidate({ record }: { record: BorrowRecord }) {
         preview={(text) => {
           const parsed = parseAmount(text, debtToken.decimals);
           if (!parsed.ok) return parsed;
+          if (!terms || !largest) return { ok: false, message: "A price is unavailable." };
           // Asking for at least the maximum means "the maximum", whatever interest adds.
-          const everything = largest?.status === "ready" && parsed.amount >= largest.repay;
-          const maxRepay = everything ? U64_MAX : parsed.amount;
-          const planned = quote(maxRepay);
-          if (!planned) return { ok: false, message: "A price is unavailable." };
+          const maxRepay = most !== null && parsed.amount >= most ? largest.maxRepay : parsed.amount;
+          const planned = quoteLiquidation({ ...terms, maxRepay });
           const check = checkLiquidation({ quote: planned, token: debtToken, wallet });
           if (!check.ok) return check;
           const rows: [string, string][] = [

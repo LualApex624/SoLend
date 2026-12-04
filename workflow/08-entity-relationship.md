@@ -50,6 +50,7 @@ erDiagram
         pubkey debt_pool FK
         u64 collateral_amount
         u128 scaled_debt
+        u64 agreed_min_borrow
     }
 ```
 

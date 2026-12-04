@@ -8,7 +8,7 @@ import {
 } from "../../chain/actions.ts";
 import type { MarketPool } from "../../chain/market.ts";
 import { borrowPairs, type BorrowRecord } from "../../chain/positions.ts";
-import { debtAmount, repayment, scaledDebt } from "../../math/debt.ts";
+import { debtAmount, minimumDebt, repayment, scaledDebt } from "../../math/debt.ts";
 import { formatBps, formatHealth, formatPercent, formatUsd, toInputValue } from "../../math/format.ts";
 import {
   checkAddCollateral,
@@ -290,7 +290,7 @@ function Position({
               const check = checkRepay({
                 debt: owed,
                 debtNow: owedNow,
-                minBorrow: accrued.risk.minBorrow,
+                minBorrow: minimumDebt(record.agreedMinBorrow, accrued.risk.minBorrow),
                 token: debtToken,
                 wallet: walletOf(debt),
                 text,

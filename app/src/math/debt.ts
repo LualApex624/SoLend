@@ -17,3 +17,8 @@ export function repayment(scaled: bigint, offered: bigint, borrowIndex: bigint) 
   const reduction = mulDiv(offered * WAD, WAD, borrowIndex, "down");
   return { amount: offered, scaledReduction: min(reduction, scaled) };
 }
+
+/** The pool may relax the minimum a borrower agreed to at their last borrow, never tighten it. */
+export function minimumDebt(agreed: bigint, poolMinimum: bigint): bigint {
+  return min(agreed, poolMinimum);
+}
