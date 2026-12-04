@@ -1,0 +1,37 @@
+[package]
+name = "solend"
+description = "SoLend lending and borrowing program (educational, unaudited)"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "solend"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+anchor-debug = ["anchor-lang/anchor-debug"]
+custom-heap = []
+custom-panic = []
+no-log-ix-name = []
+
+[dependencies]
+anchor-lang = { workspace = true }
+anchor-spl = { workspace = true }
+pyth-solana-receiver-sdk = { workspace = true }
+solend-math = { path = "../../crates/solend-math" }
+
+[dev-dependencies]
+demo-oracle = { path = "../demo-oracle", features = ["no-entrypoint"] }
+litesvm = { workspace = true }
+solana-keypair = { workspace = true }
+solana-message = { workspace = true }
+solana-signer = { workspace = true }
+solana-transaction = { workspace = true }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

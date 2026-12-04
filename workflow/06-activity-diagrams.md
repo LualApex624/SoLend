@@ -146,7 +146,7 @@ stateDiagram-v2
     Saine --> Garantie : repay total
     Saine --> Liquidable : prix en baisse ou intérêts
     Liquidable --> Saine : repay, dépôt ou liquidation partielle
-    Liquidable --> Garantie : liquidation totale avec reste
+    Liquidable --> Garantie : repay total ou liquidation totale avec reste
     Liquidable --> Vide : collatéral épuisé
     Vide --> [*] : close_borrow_position
 ```

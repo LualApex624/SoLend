@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  program:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust from rust-toolchain.toml
+        run: rustup toolchain install
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cargo/bin
+            ~/.cache/solana
+            ~/.local/share/solana
+            target
+          key: program-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'Anchor.toml') }}
+      - name: Install Solana CLI
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v4.1.2/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Install Anchor CLI
+        run: command -v anchor || cargo install --git https://github.com/otter-sec/anchor --tag v1.2.2 anchor-cli --locked
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lint
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Build programs
+        # CI has no program keypairs, so the declared identifiers are not compared.
+        run: NO_DNA=1 anchor build --ignore-keys
+      - name: Test
+        run: cargo test

@@ -2,14 +2,22 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "risk-proposal.schema.json",
   "title": "SoLend risk parameter proposal",
-  "description": "Written by the risk engine, reviewed by a person, then signed by the risk authority.",
+  "description": "Written by the risk engine, reviewed by a person, then signed by the risk authority. It only changes the three listed parameters: the apply script keeps the rest of the on chain configuration and checks LTV < threshold and threshold * (1 + bonus) < 100%.",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "generatedAt", "dataSource", "proposals"],
   "properties": {
     "version": { "const": 1 },
     "generatedAt": { "type": "string", "format": "date-time" },
-    "dataSource": { "enum": ["synthetic", "historical"] },
+    "dataSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "description"],
+      "properties": {
+        "kind": { "enum": ["synthetic", "historical"] },
+        "description": { "type": "string" }
+      }
+    },
     "proposals": {
       "type": "array",
       "items": {

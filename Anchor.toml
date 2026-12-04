@@ -1,0 +1,21 @@
+[toolchain]
+anchor_version = "1.2.2"
+solana_version = "4.1.2"
+package_manager = "pnpm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+demo_oracle = "38CVrSmnQGWNV9fgQAuc1yGLrtj6yQFFaWPWYGRRBTVk"
+solend = "2iGjHE4R6AQgN86vrEeiYaHJqTfCrWe3W77CnmJPVtcz"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test"
+
+[hooks]

@@ -1,0 +1,26 @@
+[workspace]
+members = ["crates/solend-math", "programs/demo-oracle", "programs/solend"]
+exclude = ["exercises"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[workspace.dependencies]
+anchor-lang = "=1.2.2"
+# token_2022 is only enabled because anchor-spl 1.2.2 needs it to build the IDL.
+anchor-spl = { version = "=1.2.2", default-features = false, features = ["mint", "solana-v3", "token", "token_2022"] }
+pyth-solana-receiver-sdk = "=2.0.0"
+uint = "=0.10.0"
+
+litesvm = "=0.18.3"
+solana-keypair = "3.1"
+solana-message = "4.2"
+solana-signer = "3.0"
+solana-transaction = "4.1"
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
