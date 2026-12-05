@@ -6,11 +6,11 @@ import { createInterface } from "node:readline/promises";
 import {
   createKeyPairSignerFromBytes,
   createNoopSigner,
-  createSolanaRpc,
   isAddress,
   type KeyPairSigner,
 } from "@solana/kit";
 
+import { createRpc } from "../../src/chain/rpc.ts";
 import {
   assertAllowedGenesis,
   parseDeployment,
@@ -25,7 +25,7 @@ export async function connect(file: string) {
 }
 
 export async function checkedRpc(deployment: Pick<Deployment, "cluster" | "rpcUrl">) {
-  const rpc = createSolanaRpc(deployment.rpcUrl);
+  const rpc = createRpc(deployment.rpcUrl);
   assertAllowedGenesis(await rpc.getGenesisHash().send(), deployment.cluster);
   return rpc;
 }

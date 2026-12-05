@@ -159,7 +159,7 @@ Only the first transaction can be simulated before anything exists. Then send:
 pnpm --dir app ops create-market --cluster devnet --out app/public/deployment.json --keypair ~/.config/solana/solend-devnet.json --send
 ```
 
-This writes `app/public/deployment.json`, replacing the one of your local network. It is ignored by Git. The market takes several transactions: if it stops halfway, nothing is written, so start again with `--market-id 1`.
+This writes `app/public/deployment.json`, replacing the one of your local network. It is ignored by Git. The market takes several transactions: if it stops halfway, nothing is written, so start again with `--market-id 1`. The public node limits how fast it can be asked: the command waits and asks again when it answers HTTP 429.
 
 For a private RPC node, add `--rpc <url> --ws <url>`. The app will read that address from the deployment file, so anyone who can load the app can read it.
 
