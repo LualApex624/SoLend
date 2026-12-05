@@ -31,3 +31,7 @@ All notable changes to this project are listed here. Versions are Git tags.
 * The web app checks that the node serves the cluster its deployment file names, and its build carries a content security policy.
 * The web app keeps the signature of a transaction whose outcome is unknown, and judges partial repayments on the current debt.
 * The risk engine warns when a lower threshold reaches open positions, dates the change in its output, and refuses weekly series, repeated columns and oversized numbers.
+
+### Fixed
+
+* Operator commands and sent transactions wait out the rate limit of a public RPC node (HTTP 429) instead of stopping halfway.

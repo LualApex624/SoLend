@@ -3,6 +3,7 @@
 import {
   appendTransactionMessageInstructions,
   createClient,
+  createSolanaRpcSubscriptions,
   createTransactionMessage,
   estimateResourceLimitsFactory,
   pipe,
@@ -14,10 +15,16 @@ import {
   type SimulateTransactionApi,
   type TransactionSigner,
 } from "@solana/kit";
-import { solanaRpc } from "@solana/kit-plugin-rpc";
+import {
+  rpcConnection,
+  rpcSubscriptionsConnection,
+  rpcTransactionPlanner,
+  rpcTransactionPlanSendingExecutor,
+} from "@solana/kit-plugin-rpc";
 import { signer as signerPlugin } from "@solana/kit-plugin-signer";
 
 import type { Deployment } from "../config/deployment.ts";
+import { createRpc } from "./rpc.ts";
 
 export type TransactionVersion = 0 | 1;
 
@@ -54,16 +61,14 @@ export async function send(input: {
   instructions: Instruction[];
   version: TransactionVersion;
 }): Promise<string> {
+  // Assembled here rather than with `solanaRpc`, which offers no way to pass a connection
+  // that waits out a rate limit.
   const sender = createClient()
     .use(signerPlugin(input.signer))
-    .use(
-      solanaRpc({
-        rpcUrl: input.deployment.rpcUrl,
-        rpcSubscriptionsUrl: input.deployment.rpcSubscriptionsUrl,
-        transactionConfig: { version: input.version },
-        getComputeUnitLimitFromEstimate: computeUnitLimit,
-      }),
-    );
+    .use(rpcConnection(createRpc(input.deployment.rpcUrl)))
+    .use(rpcSubscriptionsConnection(createSolanaRpcSubscriptions(input.deployment.rpcSubscriptionsUrl)))
+    .use(rpcTransactionPlanner({ version: input.version }))
+    .use(rpcTransactionPlanSendingExecutor({ getComputeUnitLimitFromEstimate: computeUnitLimit }));
   const result = await sender.sendTransaction(input.instructions);
   return result.context.signature;
 }
