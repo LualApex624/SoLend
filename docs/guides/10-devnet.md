@@ -4,7 +4,9 @@ Temps de lecture : 10 à 15 minutes. Deux exercices en TypeScript : [18, la plus
 
 Sources : le code au tag Git `phase-10-devnet-ready`, le [rapport de phase](../reports/10-rapport.md), le [guide d'exploitation](../devnet.md) et les décisions [ADR 0012](../adr/0012-minimum-agreed-at-borrow.md) et [ADR 0013](../adr/0013-operator-commands.md). Les numéros de ligne cités valent pour ce tag : `git show phase-10-devnet-ready:app/scripts/ops/run.ts` affiche par exemple un fichier tel qu'il était.
 
-> **Le déploiement sur Devnet n'est pas fait.** La phase le prépare. Aucune transaction n'a été signée ni envoyée sur un réseau public. SoLend n'est pas audité et ne doit détenir aucun fonds de valeur.
+> **Au tag, le déploiement sur Devnet n'est pas fait.** La phase le prépare. SoLend n'est pas audité et ne doit détenir aucun fonds de valeur.
+>
+> **Mise à jour du 2026-12-05.** Les deux programmes et un marché de démonstration sont maintenant sur Devnet. La création du marché a d'abord buté sur la limite de débit du nœud public, corrigée dans `app/src/chain/rpc.ts`. Détails dans le [rapport de phase](../reports/10-rapport.md#déploiement-sur-devnet-2026-12-05).
 
 ## 1. Objectif de la phase
 

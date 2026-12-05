@@ -1,6 +1,6 @@
-# Rapport de la phase 10 : préparation de Devnet
+# Rapport de la phase 10 : Devnet
 
-**Le déploiement sur Devnet n'est pas fait.** Aucune transaction n'a été signée ni envoyée sur un réseau public : elle attend ton accord explicite.
+**Les programmes et un marché de démonstration sont déployés sur Devnet depuis le 2026-12-05** ([détails](#déploiement-sur-devnet-2026-12-05)). Les premières sections décrivent la préparation, faite avant toute transaction sur un réseau public.
 
 ## Livré
 
@@ -56,7 +56,7 @@ Des tests couvrent aussi le choix du signataire, l'exigence d'un terminal, le co
 
 Environ 1,48 SOL pour les deux programmes et 0,013 SOL pour le marché. Prévois 3 SOL pour pouvoir mettre à jour.
 
-## Non vérifié
+## Non vérifié à la fin de la préparation
 
 * Rien n'a tourné sur Devnet : ni déploiement, ni commandes opérateur.
 * La reprise d'un déploiement interrompu à mi chemin et `solana program close --buffers`.
@@ -95,9 +95,43 @@ Les programmes tournent dans LiteSVM sous forme de binaires SBF : leur couvertur
 
 Aucun défaut de comportement trouvé par ces tests.
 
+## Déploiement sur Devnet (2026-12-05)
+
+Fait après ton feu vert, avec un portefeuille réservé à Devnet. Chaque envoi par les commandes opérateur a été confirmé par toi au terminal.
+
+### Programmes
+
+| Programme | Adresse | Signature du déploiement | Loyer |
+|-----------|---------|--------------------------|-------|
+| `solend` | `2iGjHE4R6AQgN86vrEeiYaHJqTfCrWe3W77CnmJPVtcz` | `5zapp41Y2mW925oNsBkVu7Ryw4bAgMm4AJjGAF2nhXZRAnEw1RpEMd8D79BiwPTzp47NDAwnnH9vsMG7V25ZToWq` | 1,19 SOL |
+| `demo_oracle` | `38CVrSmnQGWNV9fgQAuc1yGLrtj6yQFFaWPWYGRRBTVk` | `3c3aiMqLDZBwGFTF4dphY9t7PNK8xpLspJD3Zsc4m5gak5nbedaHvNPXoq7c5Tp2b4VRyNWNYe9emvAbWKssWfyS` | 0,29 SOL |
+
+Le code relu sur la chaîne est identique, octet pour octet, aux binaires compilés ici. L'autorité de mise à jour des deux programmes est le portefeuille de déploiement. Aucun buffer n'a gardé de SOL.
+
+### Marché
+
+* Marché de démonstration numéro 1 : `EjVxtN4mMA47HUzcRLSX7aGg7RFtLJg8tqFbZYkCv63M`, 10 transactions sur 10, environ 0,013 SOL. Relu par `export` : les trois pools ont les paramètres prévus, aucune position.
+* Le marché numéro 0 (`4eaAPLKEGMbX5tE1nTU8aBhEv7enNFCN8RDLAfCRYenb`) est resté incomplet : 7 transactions sur 10, environ 0,009 SOL. Les marchés ne se suppriment pas.
+* `prices --every 120` a republié les prix à plusieurs reprises.
+* L'application lancée en local a chargé le marché, indiqué « Devnet » et affiché les vues Marchés, Liquidations et Risque sans erreur en console, sans portefeuille connecté.
+
+### Défaut trouvé et corrigé
+
+| Gravité | Défaut | Correction |
+|---------|--------|------------|
+| Moyenne | Un refus du nœud public pour excès de requêtes (HTTP 429) arrêtait la création du marché à mi chemin, et pouvait laisser un envoi à l'issue inconnue | `app/src/chain/rpc.ts` attend puis repose la requête, au plus cinq fois, pour ce code seulement. Utilisé par les commandes opérateur et par tout envoi, application comprise |
+
+Reproduit avant la correction derrière un relais local qui refuse une requête sur cinq (`app/e2e/rate-limit.spec.ts`). Après la correction : `./scripts/check.sh` réussi (173 tests Rust, 110 tests Python, 211 tests web) et 13 parcours `pnpm --dir app e2e` sur 13.
+
+### Non vérifié
+
+* Aucun portefeuille d'extension réel : ni connexion, ni signature depuis l'application sur Devnet.
+* `give-tokens`, `risk-update`, `pause` et la mise à jour d'un programme n'ont pas tourné sur Devnet.
+* Les lectures de l'application ne reposent pas une requête refusée, seuls les envois le font.
+* Un refus de la connexion WebSocket, qui sert aux confirmations, n'est ni observé ni traité.
+
 ## Ce qui attend une décision de ta part
 
-1. Le déploiement Devnet : de préférence en lançant toi même les commandes du guide avec ton portefeuille.
-2. La licence, avant toute publication.
-3. L'adresse des commits : tous portent `154329494+LualApex624@users.noreply.github.com`.
-4. L'installation éventuelle de `cargo-audit` et `pip-audit`.
+1. La licence, avant toute publication.
+2. L'adresse des commits : tous portent `154329494+LualApex624@users.noreply.github.com`.
+3. La publication elle même : aucun dépôt distant, rien n'est poussé.
