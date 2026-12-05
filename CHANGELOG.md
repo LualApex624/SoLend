@@ -19,6 +19,7 @@ All notable changes to this project are listed here. Versions are Git tags.
 * Tests that try look alike vaults, other markets, foreign token programs and skipped interest.
 * Operator commands (`pnpm ops`): create the demo market, publish prices, give test tokens, export the chain for the risk engine, apply reviewed parameters and pause. Dry run by default.
 * Devnet runbook in `docs/devnet.md`.
+* First Devnet deployment of both programs and of a demo market (2026-12-05).
 * `scripts/audit.sh` and `scripts/coverage.sh`: dependency advisories and test coverage.
 * Tests of the operator command line, and a browser journey for the minimum a position agreed to.
 

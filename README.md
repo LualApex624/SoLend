@@ -88,7 +88,7 @@ Program tests run in process with LiteSVM. Browser tests (`pnpm --dir app e2e`) 
 
 ## Devnet
 
-[`docs/devnet.md`](docs/devnet.md) is the runbook: checks, deployment, demo market, price upkeep, parameter updates, pause and roll back. No Devnet deployment is recorded in this repository yet.
+[`docs/devnet.md`](docs/devnet.md) is the runbook: checks, deployment, demo market, price upkeep, parameter updates, pause and roll back. Both programs and a demo market were deployed to Devnet on 2026-12-05. The prices of that market stay fresh only while its operator keeps republishing them.
 
 ## Learn
 
