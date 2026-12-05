@@ -123,10 +123,27 @@ Le code relu sur la chaîne est identique, octet pour octet, aux binaires compil
 
 Reproduit avant la correction derrière un relais local qui refuse une requête sur cinq (`app/e2e/rate-limit.spec.ts`). Après la correction : `./scripts/check.sh` réussi (173 tests Rust, 110 tests Python, 211 tests web) et 13 parcours `pnpm --dir app e2e` sur 13.
 
+### Parcours avec un portefeuille d'extension
+
+Tu as signé depuis l'application, avec ton extension. Relu sur la chaîne : les six transactions ont réussi.
+
+| Action | Instructions du programme | Montant | Signature |
+|--------|---------------------------|---------|-----------|
+| Dépôt | `OpenLenderPosition`, `Deposit` | 1 000 tUSDC | `3ajRMC7NT8rp3i2LskwrdP5KJGS2PMZqR3smTHcPwYQo4kMnQYVxYZ1go9PTHaoZsStw7Bu9VWheaLMTNxSRd9Nn` |
+| Retrait partiel | `Withdraw` | 400 tUSDC | `4RhMQCQi8P9aCCobsYXtm7CG8dp8S5zehmELoCjBd8WeUqr4vY4Kqjo1KDjbLYK4fnihxjusxMkPPMepPaH64VA5` |
+| Collatéral | `OpenBorrowPosition`, `DepositCollateral` | 10 tSOL | `2AyUhGumstccdyhQRKPoUJxCVAak2gfVywYagj8aR9Ygs3fAXqnh1ynLazKb8h4J3nW4yf1puxBecdKp4ccA8Zjz` |
+| Emprunt | `Borrow` | 500 tUSDC | `3ovxfza7VT6mx4by5fNukgpXkvGUzN7XfWxWLHNabR5L9FWzWeRVCm2jc7ADLeJ25XzWVP5ovwHEQg63RydhnoCC` |
+| Remboursement total | `Repay` | 500,000229 tUSDC | `3BYdSDxZdqF22KN1ukxEfiCp2coSBh7BZXonWWberZMzfx6QosSxhyWRTUcKgAoVkt4oTr2pdzHWj77JF4pkjMJ` |
+| Retrait du collatéral | `WithdrawCollateral`, `CloseBorrowPosition` | 10 tSOL | `F9n2GWJMjy7ZFE9429LtazvfREU2Ha8fstzE1cEmdw4i8CddPeQUjsAMq97MyGq53ZwQ7JrYverL36oNKFigrjq` |
+
+Les jetons de test venaient de `give-tokens` (200 tSOL, 100 tmSOL, 20 000 tUSDC), signature `3UCAofeEKpGjtdvC3RjBpBjDGBgnZZhfHT1fmVzrTQojwk3SDytHUwYQeHzm24gtoxV1TpVPyt9XMzWwdQ2KwoWE`. Après le parcours : aucune position d'emprunt (`export`), 600 tUSDC déposés dans le pool d'après l'application, et le portefeuille a retrouvé ses 200 tSOL. Les 0,000229 tUSDC manquants sont les intérêts payés. L'application a envoyé des transactions de version 0, son repli quand le portefeuille n'annonce pas la version 1.
+
 ### Non vérifié
 
-* Aucun portefeuille d'extension réel : ni connexion, ni signature depuis l'application sur Devnet.
-* `give-tokens`, `risk-update`, `pause` et la mise à jour d'un programme n'ont pas tourné sur Devnet.
+* La liquidation depuis un portefeuille, sur Devnet.
+* Avec l'extension : l'ordre récapitulatif puis signature et ce que l'extension affiche n'ont pas été rapportés. Les parcours automatisés couvrent le récapitulatif avec le portefeuille temporaire.
+* Un seul portefeuille d'extension, dont le nom n'a pas été relevé, et aucune transaction de version 1 depuis une extension.
+* `risk-update`, `pause` et la mise à jour d'un programme n'ont pas tourné sur Devnet.
 * Les lectures de l'application ne reposent pas une requête refusée, seuls les envois le font.
 * Un refus de la connexion WebSocket, qui sert aux confirmations, n'est ni observé ni traité.
 
