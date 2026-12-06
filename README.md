@@ -88,7 +88,7 @@ Program tests run in process with LiteSVM. Browser tests (`pnpm --dir app e2e`) 
 
 ## Devnet
 
-[`docs/devnet.md`](docs/devnet.md) is the runbook: checks, deployment, demo market, price upkeep, parameter updates, pause and roll back. Both programs and a demo market were deployed to Devnet on 2026-12-05, and a browser extension wallet has supplied, borrowed and repaid there. Liquidation has not been tried on Devnet. The prices of that market stay fresh only while its operator keeps republishing them.
+[`docs/devnet.md`](docs/devnet.md) is the runbook: checks, deployment, demo market, price upkeep, parameter updates, pause and roll back. Both programs and a demo market were deployed to Devnet on 2026-12-05, and a browser extension wallet has supplied, borrowed, repaid and liquidated there. The prices of that market stay fresh only while its operator keeps republishing them.
 
 ## Learn
 

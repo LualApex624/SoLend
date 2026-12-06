@@ -4,7 +4,7 @@ How to put SoLend on Solana Devnet, run its demo market, and stop it.
 
 > **Educational project. Not audited.** Devnet only: its tokens are worth nothing. Never follow these steps against mainnet. The operator commands and the app refuse a mainnet node.
 
-**Status:** both programs and a demo market (`EjVxtN4mMA47HUzcRLSX7aGg7RFtLJg8tqFbZYkCv63M`) were deployed to Devnet on 2026-12-05. On Devnet, market creation, price upkeep, the export and test tokens have run. From a browser extension wallet, a supply, a partial withdrawal, a collateral deposit, a borrow, a full repayment and the collateral withdrawal succeeded. Liquidation, parameter updates, pause and program upgrade have not run there: they are tested or rehearsed on a local validator only.
+**Status:** both programs and a demo market (`EjVxtN4mMA47HUzcRLSX7aGg7RFtLJg8tqFbZYkCv63M`) were deployed to Devnet on 2026-12-05. On Devnet, market creation, price upkeep, the export and test tokens have run. From a browser extension wallet, a supply, a partial withdrawal, a collateral deposit, a borrow, a full repayment and the collateral withdrawal succeeded, and a second account of that wallet liquidated half of a position after `prices --set` lowered the collateral price. Parameter updates, pause and program upgrade have not run there: they are tested or rehearsed on a local validator only.
 
 All commands run from the repository root. Every command that signs names its keypair and its network, so your global Solana CLI configuration stays as it is.
 
@@ -194,7 +194,9 @@ pnpm --dir app dev
 - [ ] Borrow again, lower the tSOL price with `prices --set`, and liquidate from a second wallet.
 - [ ] Each transaction shows a review before the wallet asks for a signature.
 
-On 2026-12-05 the first four items ran on Devnet, the last three of them signed by one browser extension wallet. With that wallet the app sent version 0 transactions, its fallback for wallets that do not announce version 1. The last two items have not been confirmed with an extension wallet. The automated journeys cover them on a local validator, with a temporary wallet that lives in the tab.
+On 2026-12-05 and 2026-12-06 every item ran on Devnet, signed by two accounts of one browser extension wallet, and the review was shown before each signature. With that wallet the app sent version 0 transactions, its fallback for wallets that do not announce version 1.
+
+The public node sometimes refuses the WebSocket connection. The app and `ops --send` then report a failure although the transaction went through: it happened three times on 2026-12-06. Before sending again, look the signature up on the Solana Explorer or in the account's history.
 
 ## 7. Update risk parameters
 
