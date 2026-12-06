@@ -178,8 +178,6 @@ Correction : quand une transaction signée échoue sans que son sort soit connu,
 * Les lectures de l'application ne reposent pas une requête refusée, seuls les envois le font.
 * Le suivi d'une transaction après un refus de WebSocket n'a été éprouvé que sur un validateur local. Sur Devnet, le refus a été observé trois fois le 2026-12-06, avant la correction.
 
-## Ce qui attend une décision de ta part
+## Publication
 
-1. La licence, avant toute publication.
-2. L'adresse des commits : tous portent `154329494+LualApex624@users.noreply.github.com`.
-3. La publication elle même : aucun dépôt distant, rien n'est poussé.
+Décidé le 2026-12-06 : licence MIT (titulaire : Paul-Alex YAO #LualApex624), dépôt public `LualApex624/SoLend`, adresse des commits `154329494+LualApex624@users.noreply.github.com` (l'adresse privée de GitHub, qui correspond à ton compte). Avant de pousser, une recherche de secrets et de données personnelles dans les 96 commits n'a rien trouvé : pas de clé, pas de jeton, pas de chemin personnel, aucun fichier de keypair ni `.env` dans l'historique, aucun fichier de plus d'un mégaoctet, et aucune de tes adresses de portefeuille dans les fichiers suivis. Elle ne distingue pas une clé secrète en base58 d'une signature de transaction, qui lui ressemble : les signatures du rapport sont publiques, et aucune clé n'a jamais été affichée dans cette session. La branche `main` et les tags ont été poussés. Les branches de travail restent locales.
