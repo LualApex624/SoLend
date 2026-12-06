@@ -138,14 +138,43 @@ Tu as signé depuis l'application, avec ton extension. Relu sur la chaîne : les
 
 Les jetons de test venaient de `give-tokens` (200 tSOL, 100 tmSOL, 20 000 tUSDC), signature `3UCAofeEKpGjtdvC3RjBpBjDGBgnZZhfHT1fmVzrTQojwk3SDytHUwYQeHzm24gtoxV1TpVPyt9XMzWwdQ2KwoWE`. Après le parcours : aucune position d'emprunt (`export`), 600 tUSDC déposés dans le pool d'après l'application, et le portefeuille a retrouvé ses 200 tSOL. Les 0,000229 tUSDC manquants sont les intérêts payés. L'application a envoyé des transactions de version 0, son repli quand le portefeuille n'annonce pas la version 1.
 
+Tu as aussi confirmé que le récapitulatif s'affichait avant chaque signature, dans l'application, pour ces six actions.
+
+### Liquidation sur Devnet
+
+Deux comptes de ton extension : le premier emprunte, le second liquide. Relu sur la chaîne : toutes les transactions ont réussi.
+
+| Étape | Qui signe | Instructions | Signature |
+|-------|-----------|--------------|-----------|
+| Collatéral 10 tSOL | compte 1 | `OpenBorrowPosition`, `DepositCollateral` | `vMoG9Gx6nzmsEfx5UG7yWd7gcCw71Txm1YTCpvr6zQzmoZJ9u19sod9RBRxkc9syrLftjeufXSUtU2UPERPfVxM` |
+| Second dépôt de 10 tSOL | compte 1 | `DepositCollateral` | `2niAXNfEtDtpsBiomgBRK9Ckaa2rEdE49keJrJB2oVZeHxZKissXCechTLYZVXxCiLzG4ErmGGBPaPryR6Tv6PQh` |
+| Emprunt de 500 tUSDC | compte 1 | `Borrow` | `jFypgCaSkTg9yYS8kGWCBtWLdBDH7WxTeYUqLNAXk9qYWJ8rKZkV4bNMPYQGAfrr4t2EfezoUbVuRM3uvZWhEDf` |
+| Prix du tSOL à 30 dollars | portefeuille de déploiement | `SetPrice` du `demo_oracle` | `47LTxURUrdBLAjuoM9NQ4qdiruGzB6x1zhHtTZCeZdwkMXqiz5of4oL2P7kTrQ76a7NwDScfFWfRGoajKrmrtAE4` |
+| Liquidation | compte 2 | `Liquidate` | `4s3nhbjBZEz1UjSqB5V51zu7SzquYKfvjrKq3cf8rjEjWFDSJY5CpUg4SsXRnKt5nP1op8DSNFuhFcAK7P5E7cwZ` |
+| Prix du tSOL remis à 150 dollars | portefeuille de déploiement | `SetPrice` du `demo_oracle` | `9i1zoTbXMWdb2VPMYSNoRVneepwXjkTgTemgf8jc9f4VM7Bf7xU6JZSMPn3UtbkFJ8cdMtYeTJ8HvUWJ6fej74Y` |
+
+Les jetons du compte 2 venaient de `give-tokens` (signature `qV1XgyLgoj1c4n6sLzaNNEDU9xjz8MLHokio2DuyUPVUmbBt1upnjrTbLv8oWmR7gfgAji7ZxhymgmL382XsMmw`). Le second dépôt de 10 tSOL est venu d'un message d'erreur trompeur (voir plus bas) : le premier avait déjà abouti, d'où 20 tSOL verrouillés au lieu de 10. Le prix cible est donc passé de 60 à 30 dollars, pour garder la même santé.
+
+| | Avant la liquidation | Après (relu avec `export`) |
+|---|---|---|
+| Collatéral du compte 1 | 20 tSOL | 11,249968465 tSOL |
+| Dette du compte 1 | 500,0009 tUSDC | 250,000924 tUSDC |
+| tSOL du compte 2 | 200 | 208,750031535 |
+| tUSDC du compte 2 | 20 000 | 19 749,999099 |
+| Facteur de santé | 0,96 environ | 1,08 environ, recalculé à 30 dollars |
+
+Les valeurs correspondent au calcul du code. À 30 dollars, la santé valait environ 0,96, au dessus du seuil de 0,95 sous lequel toute la dette serait remboursable : le facteur de clôture de 50 % s'appliquait, et l'application proposait au plus 250,000457 tUSDC. Le compte 2 a reçu 8,75 tSOL pour environ 250 tUSDC payés, soit 262,50 dollars pour 250, donc le bonus de 5 %. La transaction de liquidation est de version 0 et a consommé 76 314 unités de calcul. Le prix de 150 dollars est de nouveau celui que montre l'application. Le compte 1 garde 11,25 tSOL verrouillés et 250 tUSDC de dette, qu'il peut rembourser avec la même application.
+
+### Une erreur de WebSocket qui n'en était pas une
+
+À trois reprises ce jour là, le nœud public a refusé la connexion WebSocket (une fois dans l'application, deux fois dans `prices --send`). Les trois messages parlaient d'un échec, alors que les transactions avaient abouti : le message disait seulement qu'elles pouvaient encore passer. L'application et les commandes déclarent donc un échec quand la chaîne a déjà tout accepté, et c'est ce qui a provoqué le second dépôt. Aucune correction dans cette étape : la confirmation devrait basculer vers des requêtes ordinaires (`getSignatureStatuses`) quand la WebSocket échoue.
+
 ### Non vérifié
 
-* La liquidation depuis un portefeuille, sur Devnet.
-* Avec l'extension : l'ordre récapitulatif puis signature et ce que l'extension affiche n'ont pas été rapportés. Les parcours automatisés couvrent le récapitulatif avec le portefeuille temporaire.
-* Un seul portefeuille d'extension, dont le nom n'a pas été relevé, et aucune transaction de version 1 depuis une extension.
+* Un seul type de portefeuille d'extension, dont le nom n'a pas été relevé, et aucune transaction de version 1 depuis une extension.
 * `risk-update`, `pause` et la mise à jour d'un programme n'ont pas tourné sur Devnet.
 * Les lectures de l'application ne reposent pas une requête refusée, seuls les envois le font.
-* Un refus de la connexion WebSocket, qui sert aux confirmations, n'est ni observé ni traité.
+* Un refus de la connexion WebSocket, qui sert aux confirmations, est observé (trois fois le 2026-12-06) mais pas traité : le message d'erreur est trompeur.
 
 ## Ce qui attend une décision de ta part
 
