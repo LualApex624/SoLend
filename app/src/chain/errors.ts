@@ -75,7 +75,7 @@ function explainCode(code: number): string {
 }
 
 /** The error followed by everything it wraps, outermost first. */
-function causes(error: unknown): unknown[] {
+export function causes(error: unknown): unknown[] {
   const chain: unknown[] = [];
   let current = error;
   while (current !== undefined && current !== null && chain.length < 8) {

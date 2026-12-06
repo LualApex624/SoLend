@@ -167,14 +167,16 @@ Les valeurs correspondent au calcul du code. À 30 dollars, la santé valait env
 
 ### Une erreur de WebSocket qui n'en était pas une
 
-À trois reprises ce jour là, le nœud public a refusé la connexion WebSocket (une fois dans l'application, deux fois dans `prices --send`). Les trois messages parlaient d'un échec, alors que les transactions avaient abouti : le message disait seulement qu'elles pouvaient encore passer. L'application et les commandes déclarent donc un échec quand la chaîne a déjà tout accepté, et c'est ce qui a provoqué le second dépôt. Aucune correction dans cette étape : la confirmation devrait basculer vers des requêtes ordinaires (`getSignatureStatuses`) quand la WebSocket échoue.
+À trois reprises ce jour là, le nœud public a refusé la connexion WebSocket (une fois dans l'application, deux fois dans `prices --send`). Les trois messages parlaient d'un échec, alors que les transactions avaient abouti : le message disait seulement qu'elles pouvaient encore passer. L'application et les commandes déclarent donc un échec quand la chaîne a déjà tout accepté, et c'est ce qui a provoqué le second dépôt. 
+
+Correction : quand une transaction signée échoue sans que son sort soit connu, `send` (`app/src/chain/send.ts`) interroge le nœud avec `getSignatureStatuses` toutes les 2 secondes, pendant 90 secondes au plus. Si la transaction est confirmée, l'envoi réussit. Si le nœud la dit traitée et refusée, l'erreur le dit. Si elle n'apparaît jamais, l'erreur d'origine est rendue avec sa signature. Une transaction dont le blockhash a expiré n'est pas suivie, puisqu'elle ne peut plus passer. L'application et les commandes opérateur passent par la même fonction. Vérifié : trois tests unitaires du suivi, trois tests de `send` (dont un rouge sans la correction) et un parcours `pnpm --dir app e2e` qui crée un marché complet sur un validateur local avec un WebSocket refusé (rouge sans la correction, 10 transactions réussies avec). Après la correction : `./scripts/check.sh` réussi (217 tests web) et 14 parcours `pnpm --dir app e2e` sur 14. Pas rejoué sur Devnet.
 
 ### Non vérifié
 
 * Un seul type de portefeuille d'extension, dont le nom n'a pas été relevé, et aucune transaction de version 1 depuis une extension.
 * `risk-update`, `pause` et la mise à jour d'un programme n'ont pas tourné sur Devnet.
 * Les lectures de l'application ne reposent pas une requête refusée, seuls les envois le font.
-* Un refus de la connexion WebSocket, qui sert aux confirmations, est observé (trois fois le 2026-12-06) mais pas traité : le message d'erreur est trompeur.
+* Le suivi d'une transaction après un refus de WebSocket n'a été éprouvé que sur un validateur local. Sur Devnet, le refus a été observé trois fois le 2026-12-06, avant la correction.
 
 ## Ce qui attend une décision de ta part
 

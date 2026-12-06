@@ -196,7 +196,7 @@ pnpm --dir app dev
 
 On 2026-12-05 and 2026-12-06 every item ran on Devnet, signed by two accounts of one browser extension wallet, and the review was shown before each signature. With that wallet the app sent version 0 transactions, its fallback for wallets that do not announce version 1.
 
-The public node sometimes refuses the WebSocket connection. The app and `ops --send` then report a failure although the transaction went through: it happened three times on 2026-12-06. Before sending again, look the signature up on the Solana Explorer or in the account's history.
+The public node sometimes refuses the WebSocket connection. It did so three times on 2026-12-06, and the app and `ops --send` reported a failure although each transaction had gone through. They now ask the node for the status of a signed transaction for up to 90 seconds before reporting a failure. This was tested on a local validator only. If a message still says the transaction may go through, look the signature up on the Solana Explorer or in the account's history before sending again.
 
 ## 7. Update risk parameters
 
