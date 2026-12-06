@@ -100,3 +100,7 @@ Program tests run in process with LiteSVM. Browser tests (`pnpm --dir app e2e`) 
 ## Security
 
 See [`SECURITY.md`](SECURITY.md).
+
+## License
+
+[MIT](LICENSE). The software comes with no warranty, and the programs are not audited.
